@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silva 카드 판</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="silva.css">
+</head>
+<body class="board-page">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sprout" viewBox="0 0 60 60">
+    <path d="M30 54 C30 46 29 38 30 30" fill="none" stroke="var(--trunk)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M30 31 C20 34 9 28 8 17 C19 14 29 20 30 31Z" fill="var(--c-mid)"/>
+    <path d="M30 31 C30 19 40 11 52 13 C53 25 43 33 30 31Z" fill="var(--c-light)" stroke="var(--c-mid)"/>
+  </symbol>
+</svg>
+
+<header class="top">
+  <nav aria-label="주 메뉴">
+    <a class="brand" href="index.html">Silva</a>
+    <nav class="crumbs" aria-label="위치"><ol><li><a href="index.html">과학</a></li><li><a href="index.html">물리학</a></li><li aria-current="page">사과는 왜 떨어질까</li></ol></nav>
+    <span class="end"><button type="button" class="text-btn">내 노트</button><button type="button" class="text-btn">마치기</button></span>
+  </nav>
+</header>
+
+<div class="split">
+  <main id="main" class="board" tabindex="-1" aria-label="카드 판">
+    <ul class="canvas">
+      <li aria-hidden="true"><svg class="links" width="1100" height="760" viewBox="0 0 1100 760">
+        <path d="M304 326 C344 326 344 140 384 140"/>
+        <path d="M304 326 C344 326 344 320 384 320"/>
+        <path class="off" d="M304 326 C354 326 354 530 404 530"/>
+        <path d="M304 326 C344 326 344 656 384 656"/>
+        <path d="M616 320 C664 320 664 236 712 236"/>
+        <path d="M616 320 C664 320 664 366 712 366"/>
+      </svg></li>
+      <li class="card trunk z-phys" style="left:24px;top:260px;height:132px">
+        <h2>사과는 왜 떨어질까</h2>
+        <p class="preview">지구가 사과를 끌어당긴다
+  ↳ 그래서 늘 땅 쪽으로 떨어진다</p>
+        <button type="button" class="btn add" aria-label="“사과는 왜 떨어질까”에서 새 가지">+</button>
+      </li>
+      <li class="card" style="left:384px;top:80px;height:120px">
+        <h2>무거운 게 더 빨리 떨어질까?</h2>
+        <p class="preview">아니다. 공기만 없으면 같이 떨어진다
+  ↳ 달에서 망치와 깃털을 떨어뜨린 영상</p>
+        <button type="button" class="btn add" aria-label="“무거운 게 더 빨리 떨어질까?”에서 새 가지">+</button>
+      </li>
+      <li class="card" style="left:384px;top:260px;height:120px">
+        <h2><a href="notebook.html">질량이 있으면 서로 당긴다</a></h2>
+        <p class="preview">질량이 있는 물체는 서로 끌어당긴다
+  ↳ 사과도 지구를 당긴다</p>
+        <span class="flag" aria-hidden="true"></span><span class="sr">썰 있음</span>
+        <button type="button" class="btn add" aria-label="“질량이 있으면 서로 당긴다”에서 새 가지">+</button>
+        <button type="button" class="btn fold" aria-label="아래 가지 2개 접기" aria-expanded="true">▾ 2</button>
+      </li>
+      <li class="card empty" style="left:712px;top:200px;min-height:72px">
+        <h2>만유인력은 왜 생길까?</h2>
+        <p>아직 적지 않았어요</p>
+        <button type="button" class="btn add" aria-label="“만유인력은 왜 생길까?”에서 새 가지">+</button>
+      </li>
+      <li class="card empty" style="left:712px;top:330px;min-height:72px">
+        <h2>중력만이 우주의 힘일까?</h2>
+        <p>아직 적지 않았어요</p>
+        <button type="button" class="btn add" aria-label="“중력만이 우주의 힘일까?”에서 새 가지">+</button>
+      </li>
+      <li class="card stray" style="left:404px;top:470px;height:120px">
+        <span class="stray-label">어긋난 가지</span>
+        <h2>뉴턴의 사과는 진짜 있었을까</h2>
+        <p class="preview">이야기마다 달라서 모르겠다</p>
+        <button type="button" class="btn add" aria-label="“뉴턴의 사과는 진짜 있었을까”에서 새 가지">+</button>
+      </li>
+      <li class="card empty" style="left:384px;top:620px;min-height:72px">
+        <h2>달은 왜 안 떨어질까?</h2>
+        <p>아직 적지 않았어요</p>
+        <button type="button" class="btn add" aria-label="“달은 왜 안 떨어질까?”에서 새 가지">+</button>
+      </li>
+    </ul>
+  </main>
+
+  <aside aria-label="나무와 뿌리">
+    <h1 class="aside-title">사과는 왜 떨어질까</h1>
+    <svg class="branch-tree z-phys" role="img" aria-label="벚나무. 가지마다 큰 가지가 뻗었고 아직 적지 않은 가지 끝에는 봉오리가 있어요."></svg>
+    <svg class="surface" viewBox="0 0 248 18" aria-hidden="true"></svg>
+    <section class="ground" aria-label="뿌리: 이 나무가 닿은 곳"></section>
+    <p class="legend"><span><i class="full"></i>내 말로 적음</span><span><i></i>아직</span></p>
+    <section class="suggest" aria-label="이름 권하기">
+      이렇게 불러도 좋겠어요
+      <strong>“물체를 당기는 힘: 중력”</strong>
+      <div><button type="button" class="btn">이 이름으로</button><button type="button" class="btn">그대로 둘래요</button></div>
+    </section>
+    <p class="meta">아카식 레코드가 살펴봤어요</p>
+    <p class="meta">이 나무에 쓴 토큰 9,120</p>
+  </aside>
+</div>
+<fieldset class="mock-ctl">
+  <legend>시안 조절</legend>
+  <label><input type="radio" name="stage" value="little"> 조금 자람</label>
+  <label><input type="radio" name="stage" value="much"> 많이 자람</label>
+  <label><input type="radio" name="stage" value="new"> 새 조각 하나</label>
+</fieldset>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="paper-root.js"></script>
+<script src="side.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+/* 숲. docs/design/v4/garden.css 에서 시안 조절을 뺀 것 + 앱 규칙(맨 아래) */
+[data-garden=science], [data-garden=meadow] {
+  --sky: linear-gradient(#C9DFE4, #E2ECE8 50%, #F4F1E6);
+  --cloud: #FBF8F0; --cloud-mid: #E4DDD2;
+}
+[data-garden=history] {
+  --sky: radial-gradient(circle at 80% 30%, #FFF1C9 0 2.5%, rgb(255 214 150 / .55) 6%, transparent 28%),
+    linear-gradient(#D8C3B4, #ECCBAE 45%, #F5E1C2 80%, #F6EEDD);
+  --cloud: #F8EEDF; --cloud-mid: #D3AC8C;
+}
+
+* { box-sizing: border-box; word-break: keep-all; }
+html { overflow-x: hidden; }
+body { margin: 0; font: var(--t-ui)/1.5 var(--body); color: var(--graphite); background: var(--cloud); }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.skip { position: absolute; left: 8px; top: 8px; z-index: 40; padding: 8px 12px; background: var(--paper); border-radius: 6px; }
+.skip:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* 머리줄 */
+.bar { position: absolute; z-index: 10; top: 0; left: 0; right: 0; height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 24px; }
+.bar > .text-btn { margin: 0 4px; border: 0; }
+.bar > .text-btn:hover { text-decoration: underline dotted var(--pencil); text-underline-offset: 5px; }
+.gardens { display: flex; gap: 12px; margin-left: 16px; }
+.gardens button { position: relative; padding: 4px; border: 0; background: none; font-size: var(--t-ui); color: var(--graphite); }
+.gardens button:hover { text-decoration: underline dotted var(--pencil); text-underline-offset: 5px; }
+.seed { margin-left: auto; display: flex; gap: 8px; }
+.seed input[type=text] { width: 200px; height: 32px; font-size: var(--t-caption); }
+.seed .btn { height: 32px; font-size: var(--t-caption); }
+
+/* 정원 */
+.garden { position: relative; height: 100vh; min-height: 600px; background: var(--sky); overflow: hidden; }
+.garden::after { /* 종이결 */
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .09; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+#scene { display: block; width: 100%; height: 100%; overflow: visible; outline: none; }
+.tree { cursor: pointer; outline: none; }
+.ring { pointer-events: none; }
+.ring ellipse { fill: none; vector-effect: non-scaling-stroke; }
+
+/* 꼬리표 */
+.tip { position: absolute; z-index: 15; max-width: 300px; padding: 8px 12px; background: var(--paper); border-radius: 3px; box-shadow: 0 1px 1px var(--shadow), 0 6px 14px -6px var(--shadow); color: var(--graphite); text-align: center; pointer-events: none; transform: translate(-50%, -100%); }
+.tip b { display: block; font: var(--t-read)/1.4 var(--name); }
+.tip span { display: block; font-size: var(--t-caption); color: var(--graphite-soft); }
+
+/* 목차 */
+#toc { position: fixed; z-index: 20; top: 56px; left: 16px; bottom: 16px; width: 320px; overflow-y: auto; padding: 12px 16px; background: var(--paper); border-radius: 3px; box-shadow: var(--paper-shadow); }
+#toc summary { cursor: pointer; padding: 3px 0; }
+#toc details details { margin-left: 16px; }
+#toc .g > summary button { background: none; border: 0; padding: 0 4px; font: var(--t-read) var(--name); }
+#toc .g > summary button[aria-current=true] { box-shadow: inset 0 -2px var(--sky-700); }
+#toc .z > summary { font-size: var(--t-ui); }
+#toc .z > summary svg { margin: 0 6px 0 2px; vertical-align: -1px; }
+#toc a { color: var(--graphite); text-decoration: none; }
+#toc a:hover { text-decoration: underline dotted var(--pencil); text-underline-offset: 4px; }
+#toc .t > summary a { font: var(--t-ui) var(--name); margin-left: 4px; }
+#toc ul { list-style: none; margin: 0; padding: 0 0 0 16px; }
+#toc li { font-size: var(--t-caption); line-height: 1.7; }
+#toc li a.empty { color: var(--graphite-soft); }
+#toc .bent svg { margin-right: 4px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* 앱: 정원 이름이 많거나 창이 좁으면 머리줄이 접힌다. 정원은 자유 글자라 긴 이름은 줄인다. */
+.bar { height: auto; min-height: 56px; flex-wrap: wrap; row-gap: 4px; }
+.gardens { min-width: 0; flex-wrap: wrap; }
+.gardens button { max-width: 12em; white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; }
+#main:focus:not(:focus-visible) { outline: none; }
+.seed { flex-wrap: wrap; justify-content: flex-end; }
+.seed select { height: 32px; font-size: var(--t-caption); }
+.seed-note { position: absolute; top: 100%; right: 24px; margin: 0; max-width: min(420px, calc(100% - 48px)); padding: 6px 12px; background: var(--paper); border-radius: 3px; box-shadow: var(--paper-shadow); font-size: var(--t-caption); }
+.seed-note:empty { display: none; }
+
+/* ───────── v6 ───────── */
+body { background: var(--cloud); }
+.garden { height: calc(100vh - 56px); }
+.bar { position: relative; flex-wrap: nowrap; height: 56px; }
+.gardens { margin-left: 0; gap: var(--s-4); flex-wrap: nowrap; overflow: hidden; padding-bottom: 6px; margin-bottom: -6px; }
+.seed { margin-left: 0; flex-wrap: nowrap; }
+.seed input[type=text], .seed select { height: 32px; font-size: var(--t-ui); }
+.seed .btn { height: 32px; font-size: var(--t-ui); }
+.tip, #toc, .seed-note { background: var(--grain), var(--paper); border: 1px solid var(--hairline); border-radius: var(--r-3); box-shadow: var(--lift-2); }
+#toc .g > summary button { position: relative; }
+#toc .g > summary button[aria-current=true] { box-shadow: none; }
+#toc .g > summary button[aria-current=true]::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 6px; margin-left: -5px; background: var(--sage-500); border-radius: 0 100% 0 100%; }
+@media (max-width: 1099px) { .seed input[type=text] { width: 140px; } }

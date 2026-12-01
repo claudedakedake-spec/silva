@@ -1,0 +1,118 @@
+/* 뿌리 화면. docs/design/v4/roots.css 에서 시안 조절을 빼고, 묶은 이름(맨 아래)을 더한 것 */
+* { box-sizing: border-box; word-break: keep-all; overflow-wrap: anywhere; }
+body { margin: 0; font: var(--t-ui)/1.5 var(--body); color: var(--graphite); background: var(--earth-3); }
+h1, h2 { margin: 0; font-family: var(--name); font-weight: 400; }
+ol { list-style: none; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 8px; top: 8px; z-index: 40; padding: 8px 12px; background: var(--paper); border-radius: 6px; }
+.skip:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* 밝은 흙: 자갈 타일과 종이결 */
+.roots {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 460px); grid-template-rows: minmax(0, 1fr); gap: 24px;
+  height: calc(100vh - 72px); padding: 20px 24px 24px;
+  background:
+    var(--grain),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' opacity='.45'%3E%3Cellipse cx='22' cy='30' rx='9' ry='6' fill='%23D3C3A3'/%3E%3Cellipse cx='20' cy='28' rx='6' ry='3' fill='%23DDD0B5'/%3E%3Cellipse cx='96' cy='18' rx='4' ry='3' fill='%23D3C3A3'/%3E%3Cellipse cx='128' cy='74' rx='11' ry='7' fill='%23DDD0B5'/%3E%3Cellipse cx='54' cy='96' rx='3' ry='2.5' fill='%23D3C3A3'/%3E%3Cellipse cx='36' cy='138' rx='6' ry='4' fill='%23DDD0B5'/%3E%3Cellipse cx='108' cy='128' rx='5' ry='3.5' fill='%23D3C3A3'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' opacity='.45'%3E%3Cellipse cx='22' cy='30' rx='9' ry='6' fill='%23D3C3A3'/%3E%3Cellipse cx='20' cy='28' rx='6' ry='3' fill='%23DDD0B5'/%3E%3Cellipse cx='96' cy='18' rx='4' ry='3' fill='%23D3C3A3'/%3E%3Cellipse cx='128' cy='74' rx='11' ry='7' fill='%23DDD0B5'/%3E%3Cellipse cx='54' cy='96' rx='3' ry='2.5' fill='%23D3C3A3'/%3E%3Cellipse cx='36' cy='138' rx='6' ry='4' fill='%23DDD0B5'/%3E%3Cellipse cx='108' cy='128' rx='5' ry='3.5' fill='%23D3C3A3'/%3E%3C/svg%3E") 71px 43px / 233px 233px,
+    linear-gradient(var(--earth-1), var(--earth-2) 30%, var(--earth-3));
+}
+
+/* 뿌리 종이 */
+.sheet { position: relative; min-width: 0; min-height: 0; padding: 16px; background: var(--paper); border-radius: 3px; box-shadow: 0 1px 0 rgb(var(--shade) / .2), 0 14px 24px -14px rgb(var(--shade) / .45); }
+.sheet::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; background-image: var(--grain); }
+#root { display: block; width: 100%; height: 100%; overflow: hidden; }
+#root .era { font-family: var(--name); fill: var(--graphite-soft); paint-order: stroke; stroke: var(--paper); stroke-linejoin: round; }
+#root .name { text-rendering: geometricPrecision; font-family: var(--name); fill: var(--graphite); paint-order: stroke; stroke: var(--paper); stroke-linejoin: round; pointer-events: none; }
+#root .name.on { fill: var(--sky-800); }
+#root .strand { fill: none; stroke: var(--sky-700); stroke-linecap: round; opacity: .9; animation: ink-in .15s ease-out; }
+#root .marks { animation: ink-in .15s ease-out; }
+@keyframes ink-in { from { opacity: 0; } }
+#root .fresh { animation: draw .7s ease-out; }
+@keyframes draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+#root .hit-line { fill: none; stroke: transparent; stroke-width: 14; vector-effect: non-scaling-stroke; pointer-events: stroke; cursor: pointer; }
+#root .hit { fill: transparent; cursor: pointer; }
+#root [role=radio] { outline: none; }
+#root [role=radio]:focus-visible .hit { stroke: var(--sky-700); stroke-width: 2; vector-effect: non-scaling-stroke; }
+#root .hover { fill: none; stroke: #fff; stroke-width: 3; vector-effect: non-scaling-stroke; pointer-events: none; filter: drop-shadow(0 0 1.5px rgb(31 68 105 / .9)); }
+
+/* 노트 한 쪽: 줄과 여백 줄은 글과 함께 흐른다 */
+.story {
+  scroll-padding-top: 88px; min-width: 0; min-height: 0; overflow-y: auto; padding: 24px 24px 32px 80px; border-radius: 3px; box-shadow: var(--page-shadow);
+  background:
+    linear-gradient(var(--margin-line) 0 0) 64px 0 / 2px 100% no-repeat local,
+    repeating-linear-gradient(transparent 0 31px, var(--rule) 31px 32px) 0 24px / 100% 32px local,
+    var(--paper);
+}
+.story:focus:not(:focus-visible) { outline: none; }
+.story:focus-visible { outline-offset: -2px; }
+.story h1 { font-size: var(--t-title); line-height: 32px; }
+.story h1 a { color: var(--graphite); text-decoration: none; }
+.story h1 a:hover { color: var(--sky-700); text-decoration: underline; text-underline-offset: 4px; }
+.story .where { margin: 0; font-size: var(--t-caption); line-height: 32px; color: var(--graphite-soft); }
+/* 낮은 화면에서 가운데로 맞춰도 제목은 남는다: 같은 줄 친 종이로 위에 붙인다 */
+.story .head {
+  position: sticky; top: -24px; z-index: 2; margin: -24px -24px 32px -80px; padding: 24px 24px 0 80px;
+  background:
+    linear-gradient(var(--margin-line) 0 0) 64px 0 / 2px 100% no-repeat,
+    repeating-linear-gradient(transparent 0 31px, var(--rule) 31px 32px) 0 24px / 100% 32px,
+    var(--paper);
+}
+.story h2 { position: relative; font-size: var(--t-read); line-height: 32px; color: var(--graphite-soft); }
+.story li { position: relative; }
+.story li a { display: block; color: var(--graphite); text-decoration: none; }
+.story li[aria-current] a { background: rgb(42 87 133 / .06); }
+.story li a:hover { background: rgb(42 87 133 / .09); }
+.story li a:focus-visible { outline-offset: 0; }
+.story .when { display: flex; align-items: center; gap: 8px; height: 32px; line-height: 32px; white-space: nowrap; }
+.story .year { font: var(--t-ui)/32px var(--year); font-variant-numeric: oldstyle-nums; color: var(--graphite-soft); }
+.story .tree { overflow: hidden; text-overflow: ellipsis; font-size: var(--t-caption); color: var(--graphite-soft); }
+.story .say { display: block; font-size: var(--t-read); line-height: 32px; text-wrap: pretty; }
+.story .say.blank { font-size: var(--t-ui); color: var(--graphite-soft); }
+/* 척추: 여백 줄 왼쪽(x 40)의 잉크 선과 마디 */
+.story h2.inside { margin-top: 32px; }
+
+.story li::before, .story h2.inside::before { content: ""; position: absolute; left: -41px; top: 0; bottom: 0; width: 2px; background: var(--sky-700); }
+.story h2.inside::before { top: -32px; }
+.story li.start::before { top: 16px; }
+.story li.end::before { bottom: auto; height: 16px; }
+.story li.start.end::before { display: none; }
+.story li::after { content: ""; position: absolute; left: -45px; top: 11px; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--sky-700); background: var(--paper); }
+.story li.mine::after { left: -44px; top: 12px; width: 8px; height: 8px; border: 0; background: var(--sky-700); }
+.story li[aria-current]::after { box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.5px var(--sky-700); }
+
+/* 잎 */
+.leaf { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); }
+.leaf::before { content: ""; width: 12px; height: 12px; background: #5E8A4A; border-radius: 0 100% 0 100%; }
+.leaf.faded::before { background: #B8923A; rotate: 60deg; }
+.leaf.withered::before { background: #8A6340; scale: .6 1; }
+.leaf.curled::before { background: #7FA25A; border-radius: 50% 50% 50% 0; }
+
+/* 꼬리표 */
+.tip { position: fixed; z-index: 15; max-width: 300px; padding: 8px 12px; background: var(--paper); border-radius: 3px; box-shadow: 0 1px 1px var(--shadow), 0 6px 14px -6px var(--shadow); text-align: center; pointer-events: none; transform: translate(-50%, -100%); }
+.tip b { display: block; font: var(--t-read)/1.4 var(--name); }
+.tip span { display: block; font-size: var(--t-caption); color: var(--graphite-soft); }
+
+@media (max-width: 1099px) {
+  .roots { display: flex; flex-direction: column; height: auto; padding-bottom: 24px; }
+  .sheet { height: 70vh; min-height: 480px; }
+  .story { overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* 묶은 이름: 점선 밑줄, 누르면 원래 조각 */
+#root .group { cursor: pointer; outline: none; }
+#root .group rect { fill: transparent; }
+#root .group line { stroke: var(--graphite); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+#root .group:hover text { fill: var(--sky-800); }
+#root .group:focus-visible rect { stroke: var(--sky-700); stroke-width: 2; vector-effect: non-scaling-stroke; }
+
+/* ───────── v6 ───────── */
+.roots { position: relative; height: calc(100vh - 56px); padding-top: 52px; }
+.roots > .turf { position: absolute; left: 0; top: 0; width: 100%; height: 40px; pointer-events: none; }
+.sheet, .story { border: 1px solid var(--hairline); border-radius: var(--r-3); box-shadow: var(--lift-1); }
+.tip { background: var(--grain), var(--paper); border: 1px solid var(--hairline); border-radius: var(--r-3); box-shadow: var(--lift-2); }
+.story li[aria-current] a { background: rgb(63 111 135 / .08); }
+.story li a:hover { background: rgb(63 111 135 / .12); }
+@media (max-width: 1099px) { .roots { height: auto; } }

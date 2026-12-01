@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko" data-garden="science">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silva 정원</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="garden.css">
+</head>
+<body>
+<a class="skip" href="#scene">정원으로 건너뛰기</a>
+
+<header class="bar">
+  <button type="button" class="text-btn" id="toc-btn" aria-expanded="false" aria-controls="toc">목차</button>
+  <a class="brand" href="#science/much" id="brand">Silva</a>
+  <div class="gardens" role="group" aria-label="정원">
+    <button type="button" data-g="science" aria-pressed="true">과학</button>
+    <button type="button" data-g="history" aria-pressed="false">역사</button>
+  </div>
+  <form class="seed" id="seed">
+    <label class="sr" for="seed-in">씨앗</label>
+    <input id="seed-in" type="text" placeholder="궁금한 것을 심기…" autocomplete="off">
+    <button type="submit">심기</button>
+  </form>
+  <button type="button" class="text-btn" id="root-btn">뿌리 보기</button>
+</header>
+
+<nav id="toc" aria-label="목차" hidden></nav>
+
+<main>
+  <section class="garden">
+    <svg id="scene" tabindex="-1" viewBox="0 0 1600 920" preserveAspectRatio="xMidYMax meet" aria-label="정원"></svg>
+  </section>
+  <section class="deep">
+    <button type="button" class="root-mini" id="root-mini" aria-label="뿌리 크게 보기">
+      <svg id="mini" aria-hidden="true" preserveAspectRatio="xMidYMin meet"></svg>
+    </button>
+    <p class="hint">눌러서 뿌리만 크게 보기</p>
+  </section>
+</main>
+
+<div class="tip" id="tip" aria-hidden="true" hidden><b></b><span></span></div>
+
+<dialog class="root-view" id="root-view" aria-labelledby="root-title">
+  <header>
+    <div>
+      <h1 id="root-title">하나의 뿌리</h1>
+      <p>모든 정원의 지식을 역사 순서로</p>
+    </div>
+    <button type="button" class="back-btn" id="root-close">정원으로</button>
+  </header>
+  <svg id="full" preserveAspectRatio="xMidYMid meet"></svg>
+  <div class="tip" id="root-tip" aria-hidden="true" hidden><b></b><span></span></div>
+</dialog>
+
+<fieldset class="mock-ctl">
+  <legend>시안 조절</legend>
+  <label><input type="radio" name="stage" value="little"> 조금 자람</label>
+  <label><input type="radio" name="stage" value="much"> 많이 자람</label>
+</fieldset>
+
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="garden.js"></script>
+</body>
+</html>

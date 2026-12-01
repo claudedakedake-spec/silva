@@ -1,0 +1,1542 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silva</title>
+<link rel="stylesheet" href="/world.css">
+<link id="css-silva" rel="stylesheet" href="/silva.css">
+<link id="css-roots" rel="stylesheet" href="/roots.css" media="not all">
+<link id="css-forest" rel="stylesheet" href="/forest.css" media="not all">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header></header>
+<div id="app"></div>
+<script type="module">
+import { carryIndent, indentLines, place } from '/board.js';
+import { growTree, hash, PRESETS, rng, SPECIES } from '/art.js';
+import { firstLine, kindOf, LEAF_CLASS, lineKey, MODELS, nodesOf, rootInput, told, treeKey, zoneOf, zonesOf } from '/kinds.js';
+import { growPaperRoot } from '/paper-root.js';
+import { rootsScreen } from '/roots.js';
+import { forestScreen } from '/forest.js';
+import { clouds, GLYPH, hills, pencilRule, plateau, sprig, tornEdge, turf } from '/world.js';
+const app = document.querySelector('#app');
+let state;
+let editor = null; // 지금 편집 중인 노트
+let turn = 0; // 화면을 옮길 때마다 바뀐다
+let lastOpen = null; // 방금 열었던 카드. 판으로 돌아오면 초점을 준다
+const boardScroll = {};
+let repaint = null; // 지금 새싹 화면을 다시 그린다
+let lastSprout = 0; // 떠날 때 잉그리스를 부를 새싹
+
+const LEAF = { fresh: '생생한 잎: 두 곳 이상이 같은 말', yellow: '바랜 잎: 자료마다 달라요', withered: '시든 잎: 떠도는 이야기', new: '말린 새잎: 출처가 하나' };
+
+// 사용자와 AI의 글은 textContent 로만 넣는다.
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter(Boolean));
+  return node;
+}
+
+async function api(method, path, body, keepalive = false) {
+  const res = await fetch(path, { method, keepalive, headers: body && { 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw Object.assign(new Error(data.error), { status: res.status });
+  return data;
+}
+
+// 저장소가 막혀 있어도 화면은 떠야 한다.
+const kept = (key, area = 'localStorage') => { try { return window[area].getItem(key); } catch { return null; } };
+const keep = (key, value, area = 'localStorage') => {
+  try { if (value === null) window[area].removeItem(key); else window[area].setItem(key, value); } catch { /* 보관하지 못해도 계속 쓴다 */ }
+};
+
+// 저장에 실패하거나 창이 갑자기 닫혀도 글이 남도록 브라우저에도 임시 보관한다.
+const draftKey = (id) => `draft:${id}`;
+
+function save(keepalive = false) {
+  const e = editor;
+  if (!e) return Promise.resolve();
+  clearTimeout(e.timer);
+  e.queue = e.queue.then(async () => {
+    const note = e.area.value;
+    if (note === e.saved) return;
+    try {
+      const { rev } = await api('PUT', '/api/note', { id: e.branch.id, rev: e.branch.rev, note }, keepalive && note.length < 15000);
+      Object.assign(e.branch, { rev, note });
+      e.saved = note;
+      keep(draftKey(e.branch.id), e.area.value === note ? null : JSON.stringify({ rev, note: e.area.value }));
+      e.status.textContent = '저장됨';
+      e.grow();
+    } catch (err) {
+      e.status.textContent = `저장 안 됨: ${err.message}. 글은 이 브라우저에 남아 있어요.`;
+    }
+  });
+  return e.queue;
+}
+
+// 아직 보내지 않은 카드 자리.
+const moves = new Map();
+let moveTimer = 0;
+let moveQueue = Promise.resolve();
+
+function savePlaces(keepalive = false) {
+  clearTimeout(moveTimer);
+  const list = [...moves];
+  moves.clear();
+  moveQueue = moveQueue
+    .then(() => Promise.all(list.map(([id, at]) => api('PUT', '/api/place', { id, ...at }, keepalive))))
+    .then(() => {}, (err) => {
+      const line = document.querySelector('#sprout-error');
+      if (line) line.textContent = `자리를 저장하지 못했어요: ${err.message}`;
+    });
+  return moveQueue;
+}
+
+// 버튼을 누른 동안 잠그고, 실패 이유를 알려준다. 성공하면 true.
+async function press(button, message, waiting, work) {
+  button.disabled = true;
+  message.textContent = waiting;
+  try {
+    await work();
+    message.textContent = '';
+    return true;
+  } catch (err) {
+    message.textContent = err.message;
+    return false;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+const button = (label, onclick, className = '') => el('button', { type: 'button', textContent: label, onclick, className: ['btn', className].join(' ').trim() });
+
+// 요소를 만들고 속성을 붙인다 (class, aria-* 처럼 속성으로만 되는 것).
+function attr(node, attrs) {
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  return node;
+}
+const svgEl = (name, attrs = {}) => attr(document.createElementNS('http://www.w3.org/2000/svg', name), attrs);
+// innerHTML 에는 world.js 의 그림 문자열만 넣는다.
+function picture(className, viewBox, inner, ratio) {
+  const node = svgEl('svg', { class: className, viewBox, 'aria-hidden': 'true', ...(ratio && { preserveAspectRatio: ratio }) });
+  node.innerHTML = inner;
+  return node;
+}
+const glyph = (who) => {
+  const node = attr(el('span', { className: 'glyph' }), { 'aria-hidden': 'true' });
+  node.innerHTML = GLYPH[who];
+  return node;
+};
+const rule = (name) => picture('rule', '0 0 256 6', pencilRule(256, hash(name)), 'none');
+const stroked = (className, viewBox, d) => {
+  const node = svgEl('svg', { class: className, viewBox, 'aria-hidden': 'true' });
+  node.append(svgEl('path', { d }));
+  return node;
+};
+const leafMark = (leaf) => attr(el('span', { className: `leaf ${LEAF_CLASS[leaf]}`.trim(), title: LEAF[leaf] }), { role: 'img', 'aria-label': LEAF[leaf] });
+
+// "을/를", "이/가"는 마지막 글자의 받침을 따른다.
+const vowelEnd = (word) => /[가-힣]$/.test(word) && !((word.charCodeAt(word.length - 1) - 0xac00) % 28);
+const eul = (word) => (vowelEnd(word) ? '를' : '을');
+const iga = (word) => (vowelEnd(word) ? '가' : '이');
+
+const rootsOf = (sproutId) => state.roots.filter((r) => r.sprout_id === sproutId);
+const links = (urls) => el('ul', {}, ...urls.filter((u) => u.startsWith('https://')).map((u) => el('li', {}, el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, new URL(u).hostname))));
+
+// 뿌리 조각에 적는 내 말. 노트처럼 자동 저장하고 임시 보관한다.
+function rootBox(piece, grown) {
+  const key = `root:${piece.id}`;
+  let rev = piece.rev;
+  let timer = 0;
+  let queue = Promise.resolve();
+  const area = el('textarea', { value: piece.note, placeholder: '이 사건을 내 말로 적으면 뿌리가 자라요' });
+  area.setAttribute('aria-label', `${piece.label} 내 말로 적기`);
+  const status = el('span', { role: 'status' });
+  const send = () => {
+    clearTimeout(timer);
+    queue = queue.then(async () => {
+      const note = area.value;
+      if (note === piece.note) return;
+      try {
+        ({ rev } = await api('PUT', '/api/root', { id: piece.id, rev, note }, note.length < 15000));
+        Object.assign(piece, { note, rev });
+        if (area.value === note) keep(key, null);
+        status.textContent = '저장됨';
+        grown();
+      } catch (err) { status.textContent = `저장 안 됨: ${err.message}`; }
+    });
+  };
+  area.oninput = () => {
+    keep(key, area.value);
+    clearTimeout(timer);
+    timer = setTimeout(send, 800);
+  };
+  area.onblur = send;
+  const draft = kept(key);
+  if (draft !== null && draft !== piece.note) { area.value = draft; setTimeout(send); }
+  return el('div', { className: 'piece' },
+    el('p', {}, told(piece)),
+    area, status,
+    !piece.explored && el('p', {}, '이어 놓은 조각이에요'),
+    el('details', {}, el('summary', {}, LEAF[piece.leaf]), links(piece.sources)));
+}
+
+async function taleAct(tale, action, refresh, error) {
+  try {
+    const result = await api('POST', '/api/tale', { id: tale.id, action });
+    if (action === 'grow') location.hash = `#/sprout/${result.sproutId}/${result.branchId}`;
+    else await refresh();
+  } catch (err) { error.textContent = err.message; }
+}
+
+// 머리줄의 "도우미": 끄는 스위치, 역할별 모델, 오늘 토큰. 한 번 만들어 옮겨 단다.
+const ROLES = { akashic: '아카식 레코드', minerva: '미네르바', homunculus: '호문쿨루스', tale: '썰', ingress: '잉그리스' };
+const helperTotal = el('small');
+const helperAuto = el('input', { type: 'checkbox' });
+const helperModels = Object.keys(ROLES).map((role) => [role, el('select', {}, ...MODELS.map((m, i) => el('option', { value: m }, ['Haiku', 'Sonnet', 'Opus'][i])))]);
+const helperRest = el('p');
+const helperLast = el('p');
+const helperError = attr(el('p'), { role: 'status' });
+const helpers = el('details', { className: 'helpers' }, el('summary', {}, '도우미', helperTotal),
+  el('div', { className: 'panel' }, el('label', { className: 'switch' }, helperAuto, '저절로 오는 썰과 정리'),
+    ...helperModels.map(([role, select]) => el('label', {}, ROLES[role], select)), helperRest, helperLast, helperError));
+function paintHelpers() {
+  const { settings, today } = state;
+  helperTotal.textContent = `오늘 ${today.tokens.toLocaleString()} 토큰`;
+  helperAuto.checked = settings.auto;
+  for (const [role, select] of helperModels) select.value = settings.models[role];
+  helperRest.textContent = today.capped ? '오늘은 저절로 오는 도우미가 쉬어요' : '';
+  helperLast.textContent = today.last ? `마지막: ${today.last.who} ${today.last.tokens.toLocaleString()} 토큰` : '';
+}
+async function putSettings(body) {
+  try {
+    await api('PUT', '/api/settings', body);
+    helperError.textContent = '';
+  } catch (err) {
+    helperError.textContent = err.message;
+    state = await api('GET', '/api/state');
+    paintHelpers();
+  }
+  repaint?.();
+}
+helperAuto.onchange = () => {
+  state.settings.auto = helperAuto.checked; // 끄면 바로 멈춘다
+  putSettings({ auto: helperAuto.checked });
+};
+for (const [role, select] of helperModels) {
+  select.onchange = () => {
+    state.settings.models[role] = select.value;
+    putSettings({ models: { [role]: select.value } });
+  };
+}
+helpers.onkeydown = (event) => {
+  if (event.key !== 'Escape' || !helpers.open) return;
+  event.preventDefault();
+  helpers.open = false;
+  helpers.querySelector('summary').focus();
+};
+
+// 이미 있는 노드는 옮기지 않는다. 옮기면 그 안의 초점이 사라진다.
+function sync(parent, nodes) {
+  for (const child of [...parent.children]) if (!nodes.includes(child)) child.remove();
+  let at = parent.firstElementChild;
+  for (const node of nodes) {
+    if (node === at) at = at.nextElementSibling;
+    else parent.insertBefore(node, at);
+  }
+}
+
+// 썰은 책 옆으로 삐져나온 띠지처럼 접혀 있다.
+function taleView(tale, refresh, error) {
+  const act = (action) => taleAct(tale, action, refresh, error);
+  const where = tale.dest === 'branch' ? '가지로 키우기' : tale.dest === 'other' && tale.garden ? `${tale.garden} 정원에 새싹으로` : '새 새싹으로';
+  const more = el('div', { hidden: true }, el('p', {}, tale.more), el('p', { className: 'question' }, tale.question));
+  const moreButton = button('그래서요?', () => { more.hidden = false; moreButton.hidden = true; act('open'); });
+  // 한 번 펼친 이야기는 다시 그려도 펼쳐 둔다.
+  if (tale.opened) { more.hidden = false; moreButton.hidden = true; }
+  const trust = el('details', { className: 'source' }, el('summary', {}, '잎 뜻과 출처'),
+    ...(tale.leaf
+      ? [el('p', {}, LEAF[tale.leaf]), el('p', {}, '이야기는 AI가 풀어 쓴 것이에요. 바탕이 된 자료:'), links(tale.sources)]
+      : [el('p', {}, '확인된 기록 없이 던진 질문이에요.')]));
+  const box = el('details', { className: 'ribbon' },
+    el('summary', {}, tale.leaf && leafMark(tale.leaf), el('span', {}, el('span', { className: 'title' }, tale.title),
+      tale.dest === 'other' && tale.garden && el('span', { className: 'other' }, `${tale.garden} 정원`))),
+    el('div', { className: 'body' }, el('p', {}, tale.hook), moreButton, more,
+      el('div', { className: 'actions' }, button(where, () => act('grow'), 'primary'), tale.closer && button('너무 멀어요', () => act('closer')),
+        button('지우기', () => { if (confirm('이 썰을 지울까요?')) act('remove'); })),
+      trust));
+  box.dataset.id = tale.id;
+  return box;
+}
+
+// 숲의 그 나무와 풀 둔덕. innerHTML 에는 art.js 가 만든 그림 문자열만 넣는다 (사용자 글자가 없다).
+function drawBranchTree(tree, surface, s, branches, mark) {
+  const garden = state.gardens.find((g) => g.id === s.garden_id).name;
+  const { scene } = kindOf(garden);
+  const p = PRESETS[scene];
+  const t = growTree({ title: treeKey(s), species: zoneOf(garden, s.zone).species, nodes: nodesOf(branches), garden: scene, light: p.light, rim: p.rim, stone: p.stone, mark });
+  tree.innerHTML = t.svg;
+  // 가지가 한쪽으로 쏠리므로 실제 그림 크기로 맞춘다 (줄기는 둔덕 가운데에). 떡잎이 너무 커지지 않게 최소 폭을 둔다.
+  const b = tree.getBBox();
+  const w = Math.max(120, 2 * Math.max(-b.x, b.x + b.width) + 12);
+  const h = Math.max(8, b.y + b.height) - b.y + 8;
+  tree.setAttribute('viewBox', `${-w / 2} ${b.y - 8} ${w} ${h}`);
+
+  const half = Math.min(122, t.W * 0.45 * Math.min(248 / w, 240 / h));
+  const m = 124;
+  const r = rng(hash(`${treeKey(s)}mound`));
+  let blades = '';
+  for (let x = m - half * 0.85; x < m + half * 0.85; x += 7 + r() * 7) {
+    const y = 12 + r() * 1.5;
+    blades += `M${(x - 2.5).toFixed(1)} ${y.toFixed(1)}q2 ${(2 + r() * 4).toFixed(1)} ${(r() * 3).toFixed(1)} ${(3 + r() * 3).toFixed(1)}q0 -4 2.5 -${(3 + r() * 3).toFixed(1)}Z`;
+  }
+  surface.innerHTML = `<path d="M${m - half} 13C${m - half * 0.6} 1 ${m + half * 0.6} 1 ${m + half} 13C${m + half * 0.5} 15 ${m - half * 0.5} 15 ${m - half} 13Z" fill="${p.grass}"/>`
+    + `<ellipse cx="${m - half * 0.22}" cy="7.5" rx="${half * 0.38}" ry="2.4" fill="${p.grassLight}"/><path d="${blades}" fill="${p.grassEdge}"/>`;
+}
+
+// 브라우저에서 긴 변 1280px 이하 JPEG 로 줄인다. 서버의 1MB 한도 안에 들어가야 한다.
+async function shrink(file) {
+  const bitmap = await createImageBitmap(file).catch(() => { throw new Error('사진을 읽지 못했어요'); });
+  const k = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+  const canvas = el('canvas', { width: Math.max(1, Math.round(bitmap.width * k)), height: Math.max(1, Math.round(bitmap.height * k)) });
+  const pen = canvas.getContext('2d');
+  pen.fillStyle = '#fff'; // 투명한 곳이 검게 나오지 않게
+  pen.fillRect(0, 0, canvas.width, canvas.height);
+  pen.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  for (const quality of [0.85, 0.7, 0.55]) {
+    const url = canvas.toDataURL('image/jpeg', quality);
+    if (url.length <= 950000) return url;
+  }
+  throw new Error('사진이 너무 커요');
+}
+
+// 펜과 지우개만 있는 그림판. 투명 PNG 로 붙인다.
+function drawingPad() {
+  const canvas = attr(el('canvas', { width: 640, height: 384 }), { role: 'img', 'aria-label': '그림판' });
+  const pen = canvas.getContext('2d');
+  let erasing = false;
+  let used = false;
+  const at = (event) => [event.offsetX * canvas.width / canvas.clientWidth, event.offsetY * canvas.height / canvas.clientHeight];
+  const stroke = (from, to) => {
+    pen.globalCompositeOperation = erasing ? 'destination-out' : 'source-over';
+    Object.assign(pen, { lineWidth: erasing ? 16 : 2, lineCap: 'round', strokeStyle: '#2E3338' });
+    pen.beginPath();
+    pen.moveTo(...from);
+    pen.lineTo(...to);
+    pen.stroke();
+    used = true;
+  };
+  canvas.onpointerdown = (down) => {
+    if (down.button) return;
+    canvas.setPointerCapture(down.pointerId);
+    let last = at(down);
+    stroke(last, last);
+    canvas.onpointermove = (move) => { const next = at(move); stroke(last, next); last = next; };
+    canvas.onpointerup = canvas.onpointercancel = () => { canvas.onpointermove = null; };
+  };
+  const tools = [['펜', false], ['지우개', true]].map(([label, erase]) => {
+    const tool = button(label, () => {
+      erasing = erase;
+      for (const other of tools) other.setAttribute('aria-pressed', String(other === tool));
+    });
+    tool.setAttribute('aria-pressed', String(!erase));
+    return tool;
+  });
+  return { node: el('div', {}, el('div', { className: 'actions' }, ...tools), canvas), data: () => (used ? canvas.toDataURL('image/png') : null) };
+}
+
+function sprout(sproutId, branchId) {
+  const myTurn = turn;
+  const current = () => state.sprouts.find((x) => x.id === sproutId);
+  const gardenOf = () => state.gardens.find((g) => g.id === current().garden_id).name;
+  const branches = () => state.branches.filter((b) => b.sprout_id === sproutId);
+  const branch = branches().find((b) => b.id === branchId); // 없으면 판만 보인다
+  const error = el('p', { id: 'sprout-error', className: 'error', role: 'status' });
+  const placed = new Map(); // 이 화면에서 옮긴 자리. 늦게 온 상태가 되돌리지 않게 한다.
+  // 줄기부터 이 가지까지.
+  const path = branch ? [branch] : [];
+  while (path[0]?.parent_id) path.unshift(branches().find((b) => b.id === path[0].parent_id));
+
+  async function refresh() {
+    const next = await api('GET', '/api/state');
+    if (turn !== myTurn) return;
+    state = next;
+    for (const b of state.branches) Object.assign(b, placed.get(b.id));
+    // 편집 중인 가지의 rev 는 저장 순서가 관리한다.
+    if (branch) state.branches = state.branches.map((b) => (b.id === branch.id ? Object.assign(branch, { kind: b.kind, correction: b.correction }) : b));
+    paint();
+  }
+
+  // 왼쪽 칸: 나무, 뿌리. 판에는 이름 권하기, 수집 상태, 토큰, 정원 옮기기도 있다.
+  function aside() {
+    const title = el(branch ? 'h2' : 'h1', { className: 'sign' });
+    const firstWords = el('p', { className: 'first-words' });
+    const tree = svgEl('svg', { class: 'branch-tree', role: 'img' });
+    const surface = svgEl('svg', { class: 'surface', viewBox: '0 0 248 18', 'aria-hidden': 'true' });
+    // 줄기를 쓰는 중이면 윤곽을 두를 가지가 없다.
+    const mark = path.length > 1 ? path.slice(1).map((b) => b.id).join('/') : undefined;
+    const writing = branch && el('span', { className: 'sr' }, `지금 쓰는 가지: ${branch.name}`);
+    const spine = el('div');
+    const finishBox = el('div');
+    const ground = attr(el('section', { className: 'ground' }, spine, finishBox), { 'aria-label': '뿌리: 이 나무가 닿은 곳' });
+    const legend = el('p', { className: 'legend' }, el('span', {}, el('i', { className: 'full' }), '내 말로 적음'), el('span', {}, el('i'), '아직'));
+    const suggest = attr(el('section', { className: 'suggest', hidden: true }), { 'aria-label': '이름 권하기' });
+    const gather = el('p', { className: 'meta' });
+    const stats = el('p');
+    const finished = el('p', { textContent: '마무리한 나무예요.' });
+
+    // 잉그리스의 쪽지: 안 어울리는 가지를 옮기자는 제안.
+    const sorting = attr(el('section', { className: 'ingress', hidden: true }), { 'aria-label': '잉그리스의 쪽지' });
+    const done = []; // 옮긴 것
+    let drawnNotes = '';
+    function paintNotes() {
+      const list = state.proposals.filter((p) => p.from_sprout === sproutId && branches().some((b) => b.id === p.branch_id));
+      const signature = JSON.stringify([list.map((p) => p.id), done.length]);
+      if (signature === drawnNotes) return;
+      drawnNotes = signature;
+      sorting.hidden = !list.length && !done.length;
+      sorting.replaceChildren(rule('ingress'), el('h2', {}, glyph('ingress'), '잉그리스의 쪽지'), ...list.map((p) => {
+        const name = branches().find((b) => b.id === p.branch_id).name;
+        const target = p.to_sprout ? `“${state.sprouts.find((s) => s.id === p.to_sprout).name}” 나무` : `새 씨앗 “${p.seed}” (${p.garden} › ${p.zone || '그 밖'})`;
+        const answer = (action, label) => button(label, (event) => press(event.currentTarget, error, '정리하는 중…', async () => {
+          try {
+            const result = await api('POST', '/api/proposal', { id: p.id, action });
+            if (action === 'accept') done.push(el('p', {}, `${name}: 옮겼어요. `, el('a', { href: `#/sprout/${result.sproutId}/${result.branchId}` }, '보러 가기')));
+          } finally {
+            await refresh();
+          }
+        }));
+        return el('div', { className: 'proposal' }, el('p', {}, el('strong', {}, name), ` → ${target}`), el('p', {}, p.why),
+          el('div', { className: 'actions' }, answer('accept', '옮기기'), answer('refuse', '여기 둘래요')));
+      }), ...done);
+    }
+
+    const drawNow = () => {
+      tree.setAttribute('aria-label', `${current().name} 나무`);
+      // 화면에 붙은 뒤에야 크기를 잴 수 있다.
+      queueMicrotask(() => drawBranchTree(tree, surface, current(), branches(), mark));
+    };
+
+    // 뿌리를 쓰는 중에 다시 그려 글이 날아가지 않게, 조각이 달라졌을 때만 새로 만든다.
+    let drawnRoots = null;
+    function paintSpine() {
+      const list = rootsOf(sproutId);
+      // 뿌리 전체에서 이 나무의 첫 조각이 다른 나무 조각에서 갈라졌으면 그 이름을 적는다.
+      const { fragments, options } = rootInput(state);
+      const nodes = growPaperRoot(fragments, options).nodes;
+      const here = nodes.filter((n) => n.tree === treeKey(current()));
+      const parent = nodes.find((n) => n.id === here[0]?.parent);
+      const from = parent && parent.tree !== here[0].tree ? parent.label : null;
+      const signature = JSON.stringify([list.map((r) => r.id), from, here.at(-1)?.id]);
+      if (signature !== drawnRoots) {
+        drawnRoots = signature;
+        const open = new Set([...spine.querySelectorAll('li details[open]')].map((d) => d.dataset.id));
+        const items = list.map((r) => {
+          const other = from && r.id === here[0].id
+            ? el('div', { className: 'other-root' }, `${from}에서 이어짐`, stroked('', '0 0 120 12', 'M120 1C92 0 76 11 44 9S12 5 0 10'))
+            : null;
+          const text = el('span', { className: 'title' });
+          const written = el('span', { className: 'sr' });
+          const li = el('li');
+          const rootlet = stroked('rootlet', '0 0 28 24', '');
+          const show = () => {
+            const mine = Boolean(r.note.trim());
+            li.className = mine ? 'mine' : '';
+            text.textContent = mine ? firstLine(r.note) : told(r);
+            written.textContent = mine ? ', 내 말로 적음' : ', 아직';
+            rootlet.firstChild.setAttribute('d', mine ? 'M2 3q14 0 22 8M2 3q10 6 12 18M2 3q16 -4 24 0' : 'M2 3q9 0 14 5M2 3q6 4 7 11M2 3q10 -3 15 0');
+          };
+          show();
+          const box = el('details', {}, el('summary', {}, text, written), rootBox(r, show));
+          box.dataset.id = r.id;
+          box.open = open.has(String(r.id));
+          li.append(rootlet, el('div', { className: 'when' }, r.label, leafMark(r.leaf)), box);
+          if (other) li.append(other);
+          return li;
+        });
+        spine.replaceChildren(...(list.length
+          ? [stroked('taproot', '0 0 272 30', 'M135 0C134 18 26 8 24.5 30M139 0C139 22 29 12 28 30'), el('ol', {}, ...items),
+            stroked('tassel', '0 0 52 24', 'M24.5 0q-2 11 -11 18M24.6 0q1 12 -1 23M28 0q4 10 13 17'),
+            ...(here.length ? [el('a', { className: 'to-roots', href: `#/roots/${here.at(-1).id}` }, '뿌리에서 이 갈래 보기')] : [])]
+          : [el('p', {}, '썰에서 “그래서요?”를 눌러 탐구하면 그 사건이 뿌리가 돼요.')]));
+      }
+      const s = current();
+      finishBox.className = 'ground-finish';
+      finishBox.replaceChildren(...[!s.finished && s.gather === 'done' && button('마무리하기: 빈 곳까지 이어 보기', (event) =>
+        press(event.currentTarget, error, '이어 보는 중…', async () => { await api('PUT', '/api/finish', { sproutId }); await refresh(); }))].filter(Boolean));
+    }
+
+    // 정원과 구역 옮기기. 구역 목록은 입력한 정원을 따른다.
+    const gardenName = el('input', { id: 'move', required: true, maxLength: 200, value: gardenOf() });
+    gardenName.setAttribute('list', 'gardens');
+    const zone = el('select', { id: 'zone' });
+    const fillZones = (chosen) => {
+      zone.replaceChildren(...zonesOf(gardenName.value.trim()).map((z) => el('option', { value: z.name }, z.name)));
+      zone.value = zoneOf(gardenName.value.trim(), chosen).name;
+    };
+    gardenName.oninput = () => fillZones(zone.value);
+    fillZones(current().zone);
+    let placed = `${gardenOf()}/${current().zone}`;
+    const moved = el('span', { role: 'status' });
+    const move = el('form', { className: 'move' }, el('label', {}, '정원 ', gardenName),
+      el('datalist', { id: 'gardens' }, ...state.gardens.map((g) => el('option', { value: g.name }))),
+      el('label', {}, '구역 ', zone), el('button', { className: 'btn' }, '옮기기'), moved);
+    move.onsubmit = async (event) => {
+      event.preventDefault();
+      try {
+        await api('PUT', '/api/garden', { sproutId, garden: gardenName.value, zone: zone.value });
+        moved.textContent = `${gardenName.value.trim()} 정원에 있어요`;
+        await refresh();
+      } catch (err) { moved.textContent = err.message; }
+    };
+
+    const answer = (accept) => (event) => press(event.currentTarget, error, '바꾸는 중…', async () => {
+      await api('PUT', '/api/name', { sproutId, accept });
+      await refresh();
+    });
+
+    // 그림엽서(하늘, 팻말, 나무) 아래에 찢은 경계와 종이.
+    const garden = () => kindOf(gardenOf()).scene;
+    const far = picture('far', '300 0 1000 620', clouds({ seed: sproutId, scene: garden(), sea: false }), 'xMidYMin slice');
+    const postcard = el('div', { className: 'postcard' }, far, el('div', { className: 'sign-post' }, title), firstWords, tree, writing, surface);
+    const care = !branch && el('details', { className: 'care' }, el('summary', {}, '이 나무 돌보기'), move, stats, finished);
+
+    return {
+      node: attr(el('aside', {}, postcard, picture('torn', '0 0 288 10', tornEdge(288, sproutId), 'none'),
+        el('div', { className: 'slip' }, ground, legend,
+          ...(branch ? [] : [suggest, sorting, gather, error, rule('care'), care]))), { 'aria-label': '나무와 뿌리' }),
+      drawNow,
+      paint() {
+        const s = current();
+        // 심은 뒤 AI 가 정원을 정하면 옮기기 칸도 따라간다. 그대로 두면 "옮기기"가 되돌린다.
+        if (placed !== `${gardenOf()}/${s.zone}`) {
+          placed = `${gardenOf()}/${s.zone}`;
+          gardenName.value = gardenOf();
+          fillZones(s.zone);
+        }
+        title.textContent = s.name;
+        firstWords.textContent = `처음 질문: ${s.first_words}`;
+        firstWords.hidden = s.name === s.first_words;
+        suggest.hidden = !s.suggested;
+        suggest.replaceChildren(...(s.suggested ? ['이렇게 불러도 좋겠어요', el('strong', {}, `“${s.suggested}”`),
+          el('div', {}, button('이 이름으로', answer(true)), button('그대로 둘래요', answer(false)))] : []));
+        drawNow();
+        paintSpine();
+        if (!branch) paintNotes();
+        // 수집 문구는 하는 중이거나 실패했을 때만.
+        const words = s.gather === 'planting' ? '아카식 레코드가 자리를 정하고 첫 질문을 고르는 중이에요.' : s.gather === 'running' ? '아카식 레코드가 역사를 들이켜는 중이에요. 몇 분 걸려요.' : s.gather === 'failed' ? '아카식 레코드가 확인된 지식을 찾지 못했어요.' : '';
+        gather.replaceChildren(...[
+          el('span', { role: 'status' }, words && glyph('akashic'), words),
+          !['planting', 'running', 'done'].includes(s.gather) && el('button', { type: 'button', className: 'text-btn', textContent: s.gather ? '다시 살펴보기' : '아카식 레코드에게 살펴보게 하기', onclick: (event) =>
+            press(event.currentTarget, error, '부르는 중…', async () => { await api('POST', '/api/gather', { sproutId }); await refresh(); }) }),
+        ].filter(Boolean));
+        legend.hidden = !rootsOf(sproutId).length;
+        finished.hidden = !s.finished;
+        stats.textContent = `이 나무에 쓴 토큰 ${s.tokens.toLocaleString()}`;
+      },
+    };
+  }
+
+  // 카드 한 장 = 가지 한 개. 왼쪽에서 오른쪽으로 뻗는다.
+  function board() {
+    const ground = svgEl('svg', { class: 'ground-art' });
+    const wires = svgEl('svg', { class: 'links' });
+    const wiresItem = attr(el('li', {}, ground, wires), { 'aria-hidden': 'true' });
+    let offset = { x: 0, y: 0 }; // 저장한 자리에 더해 그리는 값. 섬을 다시 그릴 때만 바뀐다.
+    const canvas = el('ul', { className: 'canvas' });
+    const node = attr(el('main', { id: 'main', className: 'board', tabIndex: -1 }, canvas), { 'aria-label': '카드 판' });
+    node.onscroll = () => { boardScroll[sproutId] = { left: node.scrollLeft, top: node.scrollTop }; };
+    const cards = new Map();
+    const foldKey = `fold:${sproutId}`;
+    let folded = new Set();
+    try { folded = new Set(JSON.parse(kept(foldKey) || '[]')); } catch { /* 읽지 못하면 다 펼친다 */ }
+    let adding = null; // 열려 있는 새 가지 입력칸
+    let back = lastOpen?.sproutId === sproutId ? `title:${lastOpen.id}` : null;
+    lastOpen = null;
+    let holding = false; // 카드를 잡고 있는 동안에는 다시 그리지 않는다
+
+    function shift(id, x, y) {
+      const clip = (v) => Math.min(20000, Math.max(0, v));
+      const at = { x: clip(x), y: clip(y) };
+      Object.assign(branches().find((b) => b.id === id), at);
+      placed.set(id, at);
+      moves.set(id, at);
+    }
+
+    // 몸통을 4px 넘게 움직이면 옮기기, 아니면 열기.
+    function grab(event, id, box, link) {
+      if (event.button || event.target.closest('a, button, input')) return;
+      const start = place(branches(), folded).get(id);
+      let dragged = false;
+      let frame = 0;
+      holding = true;
+      box.setPointerCapture(event.pointerId);
+      box.onpointermove = (move) => {
+        const dx = move.clientX - event.clientX;
+        const dy = move.clientY - event.clientY;
+        if (!dragged && Math.hypot(dx, dy) < 4) return;
+        dragged = true;
+        box.classList.add('dragging');
+        shift(id, start.x + dx, start.y + dy);
+        frame ||= requestAnimationFrame(() => { frame = 0; arrange(false); });
+      };
+      box.onpointerup = box.onpointercancel = (up) => {
+        box.onpointermove = box.onpointerup = box.onpointercancel = null;
+        holding = false;
+        if (dragged) {
+          savePlaces();
+          paint();
+        } else if (up.type === 'pointerup') location.hash = link.hash;
+      };
+    }
+
+    function nudge(event, id) {
+      const step = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[event.key];
+      if (!event.altKey || !step) return;
+      event.preventDefault(); // Alt+왼쪽은 브라우저의 뒤로 가기다.
+      const at = place(branches(), folded).get(id);
+      shift(id, at.x + step[0], at.y + step[1]);
+      arrange();
+      event.target.closest('.card').scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      clearTimeout(moveTimer);
+      moveTimer = setTimeout(savePlaces, 600);
+    }
+
+    function fold(id, on) {
+      if (on) folded.add(id);
+      else folded.delete(id);
+      keep(foldKey, JSON.stringify([...folded]));
+    }
+
+    // 카드 아래의 새 가지 입력칸. Enter 로 뻗고, Esc 나 빈 칸이면 그만둔다.
+    function ask(parent, box) {
+      adding?.remove();
+      const input = el('input', { maxLength: 200, placeholder: '더 알고 싶은 것' });
+      input.setAttribute('aria-label', `“${parent.name}”에서 새 가지`);
+      input.onkeydown = async (event) => {
+        if (event.isComposing || input.readOnly || !['Enter', 'Escape'].includes(event.key)) return;
+        event.preventDefault();
+        if (event.key === 'Escape' || !input.value.trim()) {
+          adding = null;
+          back = `add:${parent.id}`;
+          paint();
+          return;
+        }
+        input.readOnly = true; // 두 번 뻗지 않게
+        try {
+          const { id } = await api('POST', '/api/branches', { parentId: parent.id, name: input.value });
+          fold(parent.id, false);
+          adding = null;
+          back = `title:${id}`;
+          await refresh();
+        } catch (err) {
+          error.textContent = err.message;
+          input.readOnly = false;
+        }
+      };
+      adding = input;
+      box.append(input);
+      arrange(false);
+      input.focus();
+    }
+
+    // land: 섬도 다시 그린다. 끄는 동안에는 섬과 offset 을 그대로 둔다.
+    function arrange(land = true) {
+      const at = place(branches(), folded);
+      if (land) {
+        const rects = [...cards].map(([id, card]) => ({ ...at.get(id), w: card.offsetWidth, h: card.offsetHeight }));
+        const s = current();
+        const garden = gardenOf();
+        const island = plateau({ rects, seed: hash(`board${sproutId}`), scene: kindOf(garden).scene, species: zoneOf(garden, s.zone).species,
+          min: { w: Math.min(node.clientWidth * 0.82, 1240), h: Math.min(node.clientHeight * 0.6, 640) } });
+        const next = { x: Math.round(24 - island.box.x), y: Math.round(20 - island.box.y) };
+        // 섬이 자라도 보던 카드가 제자리에 있게.
+        const [dx, dy] = [next.x - offset.x, next.y - offset.y];
+        const moved = offset.x || offset.y;
+        offset = next;
+        canvas.style.width = `${Math.ceil(island.box.w) + 48}px`;
+        canvas.style.height = `${Math.ceil(island.box.h) + 40}px`;
+        ground.innerHTML = `<g transform="translate(${offset.x} ${offset.y})">${island.svg}</g>`;
+        if (moved) node.scrollBy(dx, dy);
+      }
+      for (const [id, card] of cards) {
+        const { x, y } = at.get(id);
+        card.style.left = `${x + offset.x}px`;
+        card.style.top = `${y + offset.y}px`;
+      }
+      // 오솔길: 테두리, 흙, 잔돌. 어긋난 가지는 징검돌.
+      const ways = branches().filter((b) => cards.has(b.id) && cards.has(b.parent_id)).map((b) => {
+        const from = cards.get(b.parent_id);
+        const to = cards.get(b.id);
+        const x1 = from.offsetLeft + from.offsetWidth;
+        const y1 = from.offsetTop + from.offsetHeight / 2;
+        const x2 = to.offsetLeft;
+        const y2 = to.offsetTop + to.offsetHeight / 2;
+        const pull = Math.max(56, x2 - x1) * 0.55;
+        // 카드 밑으로 조금 파고들어 끝이 떠 보이지 않게 한다.
+        return { off: b.kind === '어긋난', ends: [[x1, y1], [x2, y2]], d: `M${x1 - 6} ${y1} C${x1 + pull} ${y1} ${x2 - pull} ${y2} ${x2 + 4} ${y2}` };
+      });
+      // 밑을 모두 깐 뒤에 위를 깔아야 갈림길이 이어진다.
+      const joined = ways.filter((w) => !w.off);
+      wires.replaceChildren(...['bed', 'way'].flatMap((layer) => joined.map((w) => svgEl('path', { class: layer, d: w.d }))),
+        ...ways.filter((w) => w.off).map((w) => svgEl('path', { class: 'off', d: w.d })),
+        ...joined.flatMap((w) => w.ends.map(([cx, cy]) => svgEl('circle', { class: 'node', cx, cy, r: 4 }))));
+    }
+
+    // 처음 열 때: 판보다 크면 줄기 카드가 왼쪽 1/4, 높이 가운데에 오게.
+    function aim() {
+      const trunk = cards.get(branches().find((b) => !b.parent_id).id);
+      node.scrollTo(trunk.offsetLeft + canvas.offsetLeft + trunk.offsetWidth / 2 - node.clientWidth / 4,
+        trunk.offsetTop + canvas.offsetTop + trunk.offsetHeight / 2 - node.clientHeight / 2);
+    }
+
+    function card(b) {
+      const stray = b.kind === '어긋난';
+      const empty = !b.note.trim();
+      const link = el('a', { href: `#/sprout/${sproutId}/${b.id}`, draggable: false }, b.name);
+      link.dataset.key = `title:${b.id}`;
+      link.onkeydown = (event) => nudge(event, b.id);
+      const add = button('+', () => ask(b, box), 'add');
+      add.setAttribute('aria-label', `“${b.name}”에서 새 가지`);
+      add.dataset.key = `add:${b.id}`;
+      const count = branches().filter((c) => c.parent_id === b.id).length;
+      const closed = folded.has(b.id);
+      const toggle = count ? button(`${closed ? '▸' : '▾'} ${count}`, () => { fold(b.id, !closed); paint(); }, 'fold') : null;
+      toggle?.setAttribute('aria-expanded', String(!closed));
+      toggle?.setAttribute('aria-label', `아래 가지 ${count}개 ${closed ? '펴기' : '접기'}`);
+      if (toggle) toggle.dataset.key = `fold:${b.id}`;
+      const flagged = state.tales.some((t) => t.branch_id === b.id);
+      const noted = state.proposals.some((p) => p.branch_id === b.id);
+      const box = el('li', { className: ['card', !b.parent_id && 'trunk', empty && 'empty', stray && 'stray'].filter(Boolean).join(' ') },
+        stray && el('span', { className: 'stray-label' }, '어긋난 가지'),
+        el('h2', {}, link),
+        empty ? el('p', {}, '아직 적지 않았어요') : el('p', { className: 'preview' }, b.note),
+        flagged && attr(el('span', { className: 'flag' }), { 'aria-hidden': 'true' }),
+        flagged && el('span', { className: 'sr' }, '썰 있음'),
+        noted && attr(el('span', { className: 'clip' }, glyph('ingress')), { 'aria-hidden': 'true' }),
+        noted && el('span', { className: 'sr' }, '잉그리스의 쪽지 있음'),
+        add, toggle);
+      if (!b.parent_id) box.style.setProperty('--c-mid', SPECIES[zoneOf(gardenOf(), current().zone).species].mid);
+      box.onpointerdown = (event) => grab(event, b.id, box, link);
+      return box;
+    }
+
+    function paint() {
+      if (holding || adding) return;
+      const focus = back || (canvas.contains(document.activeElement) ? document.activeElement.dataset.key : null);
+      back = null;
+      cards.clear();
+      for (const id of place(branches(), folded).keys()) cards.set(id, card(branches().find((b) => b.id === id)));
+      canvas.replaceChildren(wiresItem, ...cards.values());
+      // 화면에 붙은 뒤에야 크기를 잴 수 있다.
+      queueMicrotask(() => {
+        const to = boardScroll[sproutId];
+        arrange();
+        if (to) node.scrollTo(to.left, to.top);
+        else aim();
+        if (focus) canvas.querySelector(`[data-key="${focus}"]`)?.focus();
+      });
+    }
+
+    // 창 크기가 바뀌면 섬을 다시 맞춘다.
+    let size = '';
+    new ResizeObserver(() => {
+      const now = `${node.clientWidth}x${node.clientHeight}`;
+      if (!node.isConnected || !cards.size || holding || now === size) return;
+      if (size) arrange();
+      size = now;
+    }).observe(node);
+
+    // 하늘: 숲과 같은 구름. 스크롤되지 않는다.
+    const sky = attr(el('div', { className: 'sky' }, picture('', '0 0 1600 920', clouds({ seed: sproutId, scene: kindOf(gardenOf()).scene }), 'xMidYMax slice')), { 'aria-hidden': 'true' });
+
+    return { node, sky, paint };
+  }
+
+  // 카드를 연 화면: 필기장 한 쪽.
+  function notebook() {
+    lastOpen = { sproutId, id: branch.id };
+    const area = el('textarea', { id: 'note', value: branch.note });
+    area.setAttribute('aria-label', `${branch.name} · 내 말로 적기`);
+    const status = el('span', { id: 'status', role: 'status' });
+    editor = { branch, area, status, saved: branch.note, queue: Promise.resolve(), timer: 0 };
+    const mine = editor;
+
+    let leftover = null;
+    const draft = JSON.parse(kept(draftKey(branch.id)) || 'null');
+    if (draft && draft.note !== branch.note) {
+      if (draft.rev === branch.rev) {
+        area.value = draft.note;
+        setTimeout(save);
+      } else {
+        leftover = el('section', {}, el('p', {}, '저장되지 않았던 글이 있어요. 필요한 부분을 옮겨 적어주세요.'), el('p', { className: 'note' }, draft.note));
+      }
+    }
+
+    const margin = el('div', { className: 'margin' });
+    const extra = el('div', { className: 'actions' });
+    const past = el('div'); // 꼬리표가 없던 때의 대화
+    const tails = el('div', { className: 'tails' });
+    const mirror = attr(el('div', { className: 'mirror' }), { 'aria-hidden': 'true' });
+
+    // 글칸은 내용만큼 자란다. 꼬리표는 거울에 같은 글을 넣어 그 줄의 높이를 재고 옆에 단다.
+    function fit() {
+      if (!area.isConnected) return;
+      const [x, y] = [scrollX, scrollY];
+      area.style.height = 'auto';
+      area.style.height = `${area.scrollHeight}px`;
+      scrollTo(x, y);
+      const lines = area.value.split('\n');
+      // 그 줄을 고쳐 써서 없으면 숨긴다 (같은 줄에 덧붙인 것은 남는다). 되살리면 다시 보인다.
+      const found = [...tails.children].map((n) => {
+        const key = lineKey(n.dataset.line);
+        const i = lines.findIndex((l) => lineKey(l).includes(key));
+        n.hidden = i < 0;
+        return [n, i];
+      }).filter(([, i]) => i >= 0);
+      // 보이는 것은 최근 6개까지. 펼쳐 둔 것은 숨기지 않는다.
+      found.forEach(([n], k) => { n.hidden = k < found.length - 6 && !n.open && !n.contains(document.activeElement); });
+      const shown = found.filter(([n]) => !n.hidden).sort((a, b) => a[1] - b[1]);
+      if (matchMedia('(max-width: 1279px)').matches) { for (const [n] of shown) n.style.top = ''; return; }
+      mirror.style.width = `${area.clientWidth}px`;
+      let below = area.offsetTop;
+      for (const [n, i] of shown) {
+        const here = el('span', {}, '\u200b');
+        mirror.replaceChildren(lines.slice(0, i).map((l) => `${l}\n`).join(''), here);
+        const top = Math.max(area.offsetTop + here.offsetTop + 2, below);
+        n.style.top = `${top}px`;
+        below = top + n.offsetHeight + 2;
+      }
+    }
+    editor.fit = fit;
+
+    // AI를 부르기 전에는 반드시 저장한다.
+    async function saved() {
+      await save();
+      if (mine.area.value !== mine.saved) throw new Error('노트가 저장되지 않아 부르지 않았어요');
+    }
+
+    async function callTales() {
+      await saved();
+      await api('POST', '/api/tales', { branchId: branch.id });
+      await refresh();
+    }
+
+    area.oninput = () => {
+      keep(draftKey(branch.id), JSON.stringify({ rev: branch.rev, note: area.value }));
+      status.textContent = '쓰는 중…';
+      clearTimeout(mine.timer);
+      mine.timer = setTimeout(save, 800);
+      paintMargin();
+      fit();
+    };
+
+    /* ───── 미네르바의 질문 사다리: Enter 로 답할 때만 AI 를 부른다 ───── */
+    function ladderView() {
+      const offKey = `ladder-off:${branch.id}`;
+      const draft = `ladder:${branch.id}`; // 보내기 전 대답. 창을 닫아도 남는다.
+      const rungs = (id) => state.rungs.filter((r) => r.branch_id === id);
+      const answeredIn = (id) => rungs(id).filter((r) => r.status === 'answered').at(-1);
+      const arrived = kept('ladder-next', 'sessionStorage') === String(branch.id);
+      if (arrived) keep('ladder-next', null, 'sessionStorage');
+      let down = kept(offKey) !== null;
+      let old = Boolean(area.value.trim()); // 사다리 없이 적어 둔 예전 노트는 접힌 한 줄로 시작한다
+      let flying = false; // 두 번 보내지 않게
+      let pending = null; // 아직 답을 받지 못한 요청
+      let redo = false;
+      let step = 0; // 모르겠어요: 0 없음, 1 힌트, 2 보기
+      let now = {}; // 지금 그린 { open, last }
+      let drawn = '';
+      let place = ''; // 열린 칸과 마지막 칸. 바뀌면 모르겠어요 단계를 처음으로
+
+      const textButton = (label, onclick) => el('button', { type: 'button', className: 'text-btn', textContent: label, onclick });
+      const before = el('div');
+      const question = attr(el('p', { className: 'question' }), { 'aria-live': 'polite' });
+      const hint = el('p', { className: 'hint', hidden: true });
+      const choices = el('div', { className: 'choices', hidden: true });
+      const input = attr(el('textarea', { rows: 2, maxLength: 500, placeholder: '겪어 본 일로 한 줄', value: kept(draft) || '' }), { 'aria-label': '대답' });
+      const message = attr(el('span'), { role: 'status' });
+      const retry = button('다시 보내기', () => { if (pending && !flying) attempt(); });
+      retry.hidden = true;
+      const sendButton = button('보내기', () => send(), 'primary');
+      const unsure = button('모르겠어요', () => {
+        const { hint: words, choices: list } = now.open;
+        if (step === 0 && words) {
+          hint.textContent = words;
+          hint.hidden = false;
+          step = 1;
+        } else if (list.length) {
+          choices.hidden = false;
+          step = 2;
+        }
+        if (!words && !list.length) message.textContent = '힌트가 없어요. 건너뛰거나 아는 만큼만 적어도 돼요';
+      });
+      const skip = button('건너뛰기', async () => {
+        if (flying) return;
+        pending = null;
+        retry.hidden = true;
+        if (await press(skip, message, '다른 질문으로…', () => api('POST', '/api/rung', { id: now.open.id, action: 'skip' }).then(refresh))) input.focus({ preventScroll: true });
+      });
+      const keepIt = textButton('그대로 둘래요', () => { redo = false; update(); input.focus(); });
+      const digest = el('details', { className: 'digest' });
+      const climb = textButton('질문 사다리 오르기', () => {
+        down = old = false;
+        keep(offKey, null);
+        update();
+        input.focus();
+      });
+      const head = el('h2', {}, glyph('minerva'), '미네르바의 질문 사다리', textButton('사다리 내려가기', () => {
+        down = true;
+        keep(offKey, '1');
+        update();
+        climb.focus();
+      }));
+      const body = [head, before, question, hint, choices, keepIt, input,
+        el('div', { className: 'actions' }, sendButton, unsure, skip), el('p', {}, message), retry, digest];
+      const node = attr(el('section', { className: 'ladder' }, climb, ...body), { 'aria-label': '미네르바의 질문 사다리' });
+
+      // 대답은 보내기 전에 노트 끝에 그대로 한 줄 적는다. AI 나 저장이 실패해도 남는다.
+      function send() {
+        if (flying) return;
+        const line = input.value.replace(/\s+/g, ' ').trim();
+        if (!line) return;
+        pending = { rungId: (redo ? now.last : now.open)?.id ?? null, line, redo };
+        const value = area.value;
+        area.setRangeText((value && !value.endsWith('\n') ? '\n' : '') + line, value.length, value.length, 'preserve');
+        area.oninput();
+        input.value = '';
+        keep(draft, null);
+        redo = false;
+        update();
+        attempt();
+      }
+
+      async function attempt() {
+        flying = true;
+        sendButton.disabled = true;
+        retry.hidden = true;
+        message.textContent = '미네르바가 듣는 중…';
+        try {
+          await saved();
+          const result = await api('POST', '/api/ladder', { branchId: branch.id, rev: branch.rev, ...pending });
+          pending = null;
+          if (turn !== myTurn) return; // 저장은 서버가 했으니 다음에 열 때 보인다
+          if (result.branchId !== branch.id) {
+            keep('ladder-next', String(result.branchId), 'sessionStorage');
+            location.hash = `#/sprout/${sproutId}/${result.branchId}`;
+          } else {
+            await refresh();
+            message.textContent = '';
+          }
+        } catch (err) {
+          message.textContent = err.message;
+          if (err.status === 409) {
+            pending = null;
+            await refresh().catch(() => {});
+          } else retry.hidden = false;
+        } finally {
+          flying = false;
+          sendButton.disabled = false;
+        }
+      }
+
+      input.oninput = () => keep(draft, input.value || null);
+      input.onkeydown = (event) => {
+        if (event.isComposing || event.keyCode === 229) return; // 한글 조합을 끝내는 Enter
+        if (event.key === 'Escape') {
+          event.preventDefault(); // 판으로 나가며 적던 대답을 잃지 않게
+          document.querySelector('.note-grid .crumbs a').focus();
+        } else if (event.key === 'Enter' && !event.shiftKey) {
+          event.preventDefault();
+          send();
+        }
+      };
+
+      // 입력칸 노드는 그대로 두고 글만 바꾼다. 적던 대답과 초점이 남는다.
+      function update() {
+        const open = rungs(branch.id).find((r) => r.status === 'open');
+        const last = answeredIn(branch.id);
+        // 갓 난 가지에는 부모의 마지막 말을 읽기만으로 보인다.
+        const shown = last || (rungs(branch.id).length && branch.parent_id ? answeredIn(branch.parent_id) : undefined);
+        now = { open, last };
+        const folded = down || (old && !rungs(branch.id).length);
+        climb.hidden = !folded;
+        for (const part of body) part.classList.toggle('folded', folded);
+        const { know, unsure: mixed } = current().digest;
+        const waiting = !open && current().gather === 'planting';
+        const signature = JSON.stringify([open?.id, shown?.id, shown?.heard, shown?.fix, know, mixed, redo, waiting]);
+        if (signature === drawn) return;
+        drawn = signature;
+        if (place !== String([open?.id, last?.id])) {
+          if (place) redo = false;
+          place = String([open?.id, last?.id]);
+          step = 0;
+          hint.hidden = choices.hidden = true;
+          hint.textContent = '';
+        }
+        const canRedo = !redo && Boolean(last?.heard && open && open.id > last.id);
+        before.replaceChildren(...[
+          arrived && !last && el('p', { className: 'born' }, `새 가지 ‘${branch.name}’${iga(branch.name)} 났어요. 여기서 이어 올라요.`),
+          shown?.heard && el('p', { className: 'heard' }, `알아들은 것: ${shown.heard} `,
+            canRedo && textButton('그 말이 아니야', () => { redo = true; update(); input.focus(); })),
+          shown?.fix && el('p', { className: 'fix' }, shown.fix),
+        ].filter(Boolean));
+        question.textContent = redo ? `미네르바가 ‘${last.heard}’로 알아들었어요. 어떤 뜻이었는지 한 줄로 다시 적어 주세요.`
+          : open?.question || (waiting ? '미네르바가 첫 질문을 고르는 중이에요. 먼저 아는 것을 적어도 돼요.' : null) || `‘${branch.name}’에 대해 아는 것이나 겪은 일을 한 줄 적어 보세요.`;
+        choices.replaceChildren(...(open?.choices || []).map((c) => button(c, () => {
+          input.value = c; // 채우기만 한다. 보내는 것은 내가.
+          input.oninput();
+          input.focus();
+        })));
+        keepIt.hidden = !redo;
+        unsure.hidden = skip.hidden = !open || redo;
+        hint.hidden = redo || step < 1 || !hint.textContent;
+        choices.hidden = redo || step < 2;
+        digest.replaceChildren(el('summary', {}, '미네르바의 요약 쪽지'),
+          ...(know.length ? [el('p', {}, `아는 것: ${know.join(' / ')}`)] : []),
+          ...(mixed.length ? [el('p', {}, `헷갈리는 것: ${mixed.join(' / ')}`)] : []));
+        digest.hidden = !know.length && !mixed.length;
+      }
+
+      return {
+        node, input, update,
+        focus: () => (climb.hidden ? input : climb).focus(),
+        wantsFocus: () => !down && Boolean(now.open) && (arrived || !area.value.trim()),
+      };
+    }
+    const ladder = ladderView();
+
+    // Ctrl+Z 로 되돌릴 수 있게 브라우저의 입력으로 넣는다.
+    function type(from, to, text) {
+      area.setSelectionRange(from, to);
+      if (!document.execCommand('insertText', false, text)) {
+        area.setRangeText(text, from, to, 'end');
+        area.oninput();
+      }
+    }
+    area.onkeydown = (event) => {
+      if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+      const { value, selectionStart: start, selectionEnd: end } = area;
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        const { from, to, text } = indentLines(value, start, end, event.shiftKey);
+        const old = value.slice(from, to);
+        if (text === old) return;
+        type(from, to, text);
+        // 한 줄이면 커서는 글의 같은 곳에, 여러 줄이면 바뀐 줄을 선택해 둔다.
+        if (old.includes('\n')) area.setSelectionRange(from, from + text.length);
+        else {
+          const shift = (at) => Math.max(from, at + text.length - old.length);
+          area.setSelectionRange(shift(start), shift(end));
+        }
+      } else if (event.key === 'Enter' && !event.shiftKey) {
+        const prefix = carryIndent(value.slice(0, start).split('\n').at(-1));
+        if (!prefix) return;
+        event.preventDefault();
+        type(start, end, `\n${prefix}`);
+      }
+    };
+
+    // 사진과 그림. AI 에는 보내지 않는다.
+    const sketches = el('div', { className: 'sketches', hidden: true });
+    const attach = el('div', { className: 'attach', hidden: true });
+    let drawnPictures = '';
+
+    function closeAttach() {
+      attach.replaceChildren();
+      attach.hidden = true;
+      paintPictures();
+    }
+
+    // 붙이기 전 한 칸: 미리보기(또는 그림판), 설명, 붙이기, 그만두기.
+    function openAttach(kind, view, data) {
+      const caption = attr(el('input', { maxLength: 200, placeholder: '설명 (그림을 못 보는 사람에게도 읽혀요)' }), { 'aria-label': '설명' });
+      const message = el('p', { role: 'status' });
+      const send = button('붙이기', () => press(send, message, '붙이는 중…', async () => {
+        const dataUrl = data();
+        if (!dataUrl) throw new Error('먼저 그려주세요');
+        await api('POST', '/api/picture', { branchId: branch.id, kind, dataUrl, caption: caption.value });
+        closeAttach();
+        await refresh();
+      }), 'primary');
+      const cancel = button('그만두기', () => { closeAttach(); area.focus(); });
+      attach.replaceChildren(view, caption, el('div', { className: 'actions' }, send, cancel), message);
+      attach.hidden = false;
+      sketches.hidden = kind === 'drawing' || !sketches.childElementCount;
+      caption.focus();
+    }
+    // Esc 로 판에 나가며 그리던 것을 잃지 않게, 여기서는 "카드 판" 링크로 초점만 옮긴다.
+    attach.onkeydown = (event) => {
+      if (event.key !== 'Escape' || event.isComposing) return;
+      event.preventDefault();
+      document.querySelector('.note-grid .crumbs a').focus();
+    };
+
+    const busy = () => {
+      if (attach.hidden) return false;
+      error.textContent = '붙이던 것을 먼저 붙이거나 그만두세요';
+      return true;
+    };
+    async function addPhoto(file) {
+      if (!file || busy()) return;
+      try {
+        const url = await shrink(file);
+        error.textContent = '';
+        openAttach('photo', el('img', { src: url, alt: '붙일 사진' }), () => url);
+      } catch (err) { error.textContent = err.message; }
+    }
+    const picker = el('input', { type: 'file', accept: 'image/*', hidden: true });
+    picker.onchange = () => { addPhoto(picker.files[0]); picker.value = ''; };
+    const imageIn = (list) => [...list].find((f) => f.type.startsWith('image/'));
+    area.onpaste = (event) => {
+      const file = imageIn(event.clipboardData.files);
+      if (!file) return;
+      event.preventDefault();
+      addPhoto(file);
+    };
+
+    function paintPictures() {
+      const list = state.pictures.filter((p) => p.branch_id === branch.id);
+      sketches.hidden = !list.length;
+      const signature = JSON.stringify(list);
+      if (signature === drawnPictures) return;
+      drawnPictures = signature;
+      sketches.replaceChildren(...list.map((p) => el('figure', {},
+        el('div', { className: `art ${p.kind}` }, el('img', { src: `/api/picture?id=${p.id}`, alt: p.caption })),
+        el('figcaption', {}, p.caption ? `${p.caption} ` : '', attr(button('지우기', async () => {
+          if (!confirm('이 사진을 지울까요?')) return;
+          try { await api('DELETE', '/api/picture', { id: p.id }); await refresh(); } catch (err) { error.textContent = err.message; }
+        }), { 'aria-label': `${p.caption || (p.kind === 'photo' ? '사진' : '그림')} 지우기` })))));
+      sketches.hidden = !list.length;
+    }
+
+    /* ───── 꼬리표·메모·도움: 누르면 그 자리에서 대화 ───── */
+    const views = new Map(); // tale id → 꼬리표
+    const ribbons = new Map(); // tale id → { node, sig }
+    let drafts = []; // 아직 말을 걸지 않은 도움 꼬리표
+    let painted = false;
+
+    function tailView(tale) {
+      const summary = el('summary');
+      const said = el('p', { className: 'said' });
+      const log = attr(el('div', { className: 'chat' }), { role: 'log' });
+      const input = attr(el('textarea', { rows: 2, maxLength: 2000 }), { 'aria-label': tale.kind ? '미네르바에게 말하기' : '답 적기' });
+      const message = attr(el('p', { className: 'error' }), { role: 'status' });
+      const node = el('details', { className: `tail ${tale.kind ? 'pink' : ''} ${painted ? 'arrive' : ''}`.trim() });
+      node.dataset.line = tale.anchor;
+      const grow = () => {
+        input.style.height = 'auto';
+        if (input.scrollHeight) input.style.height = `${input.scrollHeight + 2}px`;
+        fit();
+      };
+      const view = { node, input, tale, drawn: '' };
+
+      // 답을 기다리는 동안에도 더 적을 수 있다. 보낸 부분만 비운다.
+      const talk = (room, control) => {
+        const sent = input.value;
+        if (send.disabled || control.disabled) return;
+        if (room === 'student' && !sent.trim()) {
+          message.textContent = '답을 먼저 적어주세요';
+          input.focus();
+          return;
+        }
+        press(control, message, room === 'teacher' ? '미네르바가 생각하는 중…' : '호문쿨루스가 듣는 중…', async () => {
+          await saved();
+          const target = tale.id ? { taleId: tale.id } : { line: tale.anchor };
+          const { taleId } = await api('POST', `/api/${room}`, { branchId: branch.id, message: sent, ...target });
+          if (!tale.id) {
+            tale.id = taleId;
+            drafts = drafts.filter((d) => d !== view);
+            views.set(taleId, view);
+          }
+          if (input.value.startsWith(sent)) input.value = input.value.slice(sent.length).trimStart();
+          grow();
+          await refresh();
+        });
+      };
+      const send = button('보내기', () => talk(tale.kind ? 'teacher' : 'student', send), 'primary');
+      const ask = !tale.kind && button('미네르바에게 묻기', () => talk('teacher', ask));
+      const remove = button('지우기', () => {
+        if (!tale.id) {
+          drafts = drafts.filter((d) => d !== view);
+          paintTails();
+        } else if (confirm('이 꼬리표를 지울까요?')) taleAct(tale, 'remove', refresh, error);
+      });
+      node.append(summary, el('div', { className: 'body' }, said, log, input, message,
+        el('div', { className: 'actions' }, send, !tale.kind && button('가지로 키우기', () => taleAct(tale, 'grow', refresh, error)), ask, remove)));
+      input.oninput = grow;
+      input.onkeydown = (event) => {
+        if (event.isComposing || event.keyCode === 229) return;
+        if (event.key === 'Escape') {
+          event.preventDefault(); // 판으로 나가며 적던 답을 잃지 않게
+          summary.focus();
+        } else if (event.key === 'Enter' && !event.shiftKey) {
+          event.preventDefault();
+          send.click();
+        }
+      };
+      node.ontoggle = grow;
+
+      // 노드는 그대로 두고 글만 바꾼다. 적던 답과 초점이 남는다.
+      view.update = (now) => {
+        Object.assign(tale, now);
+        const talked = tale.id ? state.messages.filter((m) => m.tale_id === tale.id) : [];
+        const stray = (m) => m.stuck && !branches().some((b) => b.parent_id === branch.id && b.name === m.stuck);
+        const signature = JSON.stringify([tale.question, talked.map((m) => [m.id, Boolean(stray(m))])]);
+        if (signature === view.drawn) return;
+        view.drawn = signature;
+        const first = talked.find((m) => m.who === 'me') || talked[0];
+        summary.replaceChildren(glyph(tale.kind ? 'minerva' : 'homunculus'), tale.kind === 'help' ? (first ? first.text.slice(0, 20) : '미네르바') : tale.question);
+        said.textContent = tale.question || '이 줄에서 막혔나요? 적고 Enter 를 눌러요.';
+        said.hidden = !tale.question && talked.length > 0;
+        log.replaceChildren(...talked.map(chatLine));
+      };
+      view.update(tale);
+      return view;
+    }
+
+    function chatLine(m) {
+      const who = m.room === 'teacher' ? '미네르바' : '호문쿨루스';
+      const left = m.stuck && !branches().some((b) => b.parent_id === branch.id && b.name === m.stuck);
+      return el('div', {}, el('p', { className: m.who === 'me' ? 'me' : '' }, m.who === 'me' ? m.text : `${who}: ${m.text}`),
+        left && button(`“${m.stuck}”${eul(m.stuck)} 어긋난 가지로 남기기`, (event) => press(event.currentTarget, error, '남기는 중…', async () => {
+          await api('POST', '/api/branches', { parentId: branch.id, name: m.stuck, kind: '어긋난' });
+          await refresh();
+        })));
+    }
+
+    // 커서가 있던 줄로 미네르바 대화를 연다. 눌렀을 때만 온다.
+    function askHere() {
+      const lines = area.value.split('\n');
+      let i = area.value.slice(0, area.selectionEnd).split('\n').length - 1;
+      while (i >= 0 && !lineKey(lines[i])) i--;
+      if (i < 0) i = lines.findIndex((l) => lineKey(l));
+      if (i < 0) {
+        error.textContent = '먼저 한 줄 적어주세요';
+        return;
+      }
+      const line = lines[i].trim();
+      let view = [...views.values(), ...drafts].find((v) => v.tale.kind === 'help' && lineKey(v.tale.anchor) === lineKey(line));
+      if (!view) {
+        view = tailView({ id: null, kind: 'help', question: '', anchor: line });
+        drafts.push(view);
+      }
+      paintTails();
+      view.node.open = true;
+      fit();
+      view.input.focus();
+    }
+
+    const firstError = attr(el('p', { className: 'error' }), { role: 'status' });
+    const firstAsk = button('호문쿨루스에게 첫 이야기 듣기', () => press(firstAsk, firstError, '호문쿨루스가 이야기를 고르는 중…', callTales), 'first-ask');
+    const first = el('div', {}, firstAsk, firstError);
+    const memo = el('section', { className: 'memo' });
+
+    function paintMargin() {
+      const list = state.tales.filter((t) => t.branch_id === branch.id);
+      const nodes = list.filter((t) => !t.anchor).map((t) => {
+        const signature = JSON.stringify([t.question, t.closer]);
+        let kept = ribbons.get(t.id);
+        if (!kept || kept.signature !== signature) {
+          // 펼쳐 둔 띠지는 다시 그려도 펼쳐 둔다.
+          const node = taleView(t, refresh, error);
+          node.open = Boolean(kept?.node.open);
+          kept = { node, signature };
+          ribbons.set(t.id, kept);
+        }
+        return kept.node;
+      });
+      const { correction } = branches().find((b) => b.id === branch.id);
+      if (correction && memo.dataset.text !== correction) {
+        memo.dataset.text = correction;
+        memo.replaceChildren(el('h2', {}, glyph('minerva'), '미네르바의 메모'), el('p', {}, correction));
+      }
+      sync(margin, [...nodes, correction && memo, !area.value.trim() && !list.length && first].filter(Boolean));
+    }
+
+    function paintTails() {
+      const list = state.tales.filter((t) => t.branch_id === branch.id && t.anchor);
+      for (const id of views.keys()) if (!list.some((t) => t.id === id)) views.delete(id);
+      for (const t of list) {
+        if (views.has(t.id)) views.get(t.id).update(t);
+        else views.set(t.id, tailView(t));
+      }
+      sync(tails, [...list.map((t) => views.get(t.id).node), ...drafts.map((d) => d.node)]);
+      fit();
+    }
+
+    // 손으로 부르는 글자 단추.
+    const callHomunculus = el('button', { type: 'button', className: 'text-btn', textContent: '호문쿨루스 부르기' });
+    callHomunculus.onclick = () => press(callHomunculus, error, '호문쿨루스를 부르는 중…', async () => {
+      await saved();
+      await api('POST', '/api/live', { branchId: branch.id, rev: branch.rev, manual: true });
+      await api('POST', '/api/tales', { branchId: branch.id });
+      await refresh();
+    });
+    const callMinerva = el('button', { type: 'button', className: 'text-btn', textContent: '미네르바에게 묻기', onclick: askHere });
+    const byHand = el('div', { className: 'by-hand' }, callHomunculus, callMinerva);
+
+    const name = el('input', { id: 'branch', required: true, maxLength: 200, placeholder: '더 알고 싶은 것' });
+    const branchForm = el('form', {}, el('label', { htmlFor: 'branch' }, `“${branch.name}”에서 새 가지`), name, el('button', { className: 'btn' }, '뻗기'));
+    branchForm.onsubmit = async (event) => {
+      event.preventDefault();
+      try {
+        await save();
+        const { id } = await api('POST', '/api/branches', { parentId: branch.id, name: name.value });
+        location.hash = `#/sprout/${sproutId}/${id}`;
+      } catch (err) { error.textContent = err.message; }
+    };
+
+    const key = (text) => el('kbd', {}, text);
+    const lookButton = el('button', { type: 'button', className: 'text-btn' });
+    const showLook = (look) => {
+      lookButton.textContent = look === 'herbarium' ? '정원 공책으로 보기' : '표본 노트로 보기';
+      lookButton.setAttribute('aria-pressed', String(look === 'herbarium'));
+    };
+    showLook(kept('silva:notebook') || 'garden');
+    lookButton.onclick = () => {
+      const grid = area.closest('.note-grid');
+      const look = grid.dataset.look === 'herbarium' ? 'garden' : 'herbarium';
+      grid.dataset.look = look;
+      keep('silva:notebook', look);
+      showLook(look);
+      fit();
+    };
+    const draw = button('그리기', () => {
+      if (busy()) return;
+      error.textContent = '';
+      const pad = drawingPad();
+      openAttach('drawing', pad.node, pad.data);
+    });
+    const paper = el('main', { id: 'main', className: 'paper', tabIndex: -1 },
+      el('h1', {}, branch.name),
+      area, mirror, sketches, attach,
+      picture('sprig', '0 0 64 96', sprig(hash(branch.name))),
+      el('div', { className: 'foot' },
+        el('div', { className: 'status' }, status, lookButton, el('span', {}, key('Tab'), ' 들여쓰기 ', key('Esc'), ' 판으로')),
+        el('div', { className: 'actions' }, byHand, button('사진 붙이기', () => picker.click()), draw, picker)),
+      tails);
+    paper.ondragover = (event) => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); };
+    paper.ondrop = (event) => {
+      if (!event.dataTransfer.files.length) return;
+      event.preventDefault();
+      addPhoto(imageIn(event.dataTransfer.files));
+    };
+
+    function paint() {
+      const now = branches().find((b) => b.id === branch.id);
+      ladder.update();
+      paintMargin();
+      paintTails();
+      painted = true;
+      paintPictures();
+
+      extra.replaceChildren(...[now.kind === '어긋난' && button('이해했어요, 나무에 합치기', (event) => press(event.currentTarget, error, '합치는 중…', async () => {
+        await saved();
+        await api('PUT', '/api/merge', { branchId: branch.id });
+        await refresh();
+      }))].filter(Boolean));
+
+      const old = state.messages.filter((m) => m.branch_id === branch.id && !m.tale_id);
+      if (old.length && !past.childElementCount) past.append(el('details', {}, el('summary', {}, '지난 대화'), el('div', { className: 'chat' }, ...old.map(chatLine))));
+      queueMicrotask(fit);
+    }
+
+    const crumbs = attr(el('nav', { className: 'crumbs' },
+      el('ol', {}, el('li', {}, el('a', { href: `#/sprout/${sproutId}` }, '카드 판')),
+        ...path.map((b, i) => attr(el('li', {}, b.name), i === path.length - 1 ? { 'aria-current': 'page' } : {}))),
+      // 노트의 Tab 은 들여쓰기라서, Esc → Tab → Enter 로 띠지에 바로 갈 수 있게 한다.
+      el('button', { type: 'button', className: 'text-btn', textContent: '띠지로 가기', onclick: () => (margin.querySelector('summary') || tails.querySelector('.tail:not([hidden]) summary') || margin.querySelector('button') || area).focus() }),
+      el('button', { type: 'button', className: 'text-btn', textContent: '사다리로 가기', onclick: () => ladder.focus() })), { 'aria-label': '위치' });
+
+    const under = el('div', { className: 'under' }, leftover, ladder.node, extra, error, past, branchForm);
+    // 새 노트나 갓 난 가지에서는 대답칸에서 시작한다.
+    queueMicrotask(() => (ladder.wantsFocus() ? ladder.input : area).focus({ preventScroll: true }));
+    // 화면 아래에 붙어 있는 먼 언덕.
+    const horizon = picture('horizon', '0 0 1600 200', hills({ seed: sproutId, scene: kindOf(gardenOf()).scene }), 'xMidYMax slice');
+
+    return { crumbs, margin, paper, under, horizon, paint };
+  }
+
+  const frame = aside();
+  const page = branch ? notebook() : board();
+  if (editor) editor.grow = frame.drawNow;
+  function paint() {
+    const garden = gardenOf();
+    head(branch ? 'note-page' : 'board-page', [garden, zoneOf(garden, current().zone).name], current().garden_id);
+    document.body.dataset.garden = kindOf(garden).scene; // head() 가 지우므로 그 뒤에
+    frame.paint();
+    page.paint();
+    paintHelpers();
+  }
+  repaint = paint;
+  paint();
+
+  // 수집, 뒤에서 오는 썰, 잉그리스의 정리가 끝나는 것을 기다린다.
+  const awaited = branch ? [`tale:${branch.id}`, `ladder:${branch.id}`] : [`sort:${sproutId}`];
+  const poll = setInterval(() => {
+    if (turn !== myTurn) clearInterval(poll);
+    else if (['planting', 'running'].includes(current().gather) || state.working.some((key) => awaited.includes(key))) refresh().catch(() => {});
+  }, 5000);
+
+  return branch
+    ? [page.horizon, attr(el('div', { className: 'note-grid' }, page.crumbs, page.margin, page.paper, frame.node, page.under), { 'data-look': kept('silva:notebook') || 'garden' })]
+    : [el('div', { className: 'split' }, page.sky, page.node, frame.node)];
+}
+
+function notes() {
+  const trees = state.sprouts.map((s) => {
+    const written = state.branches.filter((b) => b.sprout_id === s.id && b.note.trim());
+    const roots = rootsOf(s.id).filter((r) => r.note.trim());
+    return written.length || roots.length ? el('section', {}, el('h2', {}, s.name), ...written.map((b) => el('article', {},
+      el('h3', {}, el('a', { href: `#/sprout/${s.id}/${b.id}` }, b.name)),
+      el('p', { className: 'note' }, b.note))),
+      roots.length ? el('ol', { className: 'spine' }, ...roots.map((r) => el('li', {}, el('strong', {}, r.label), ` ${told(r)}`, el('p', { className: 'note' }, r.note)))) : null) : null;
+  }).filter(Boolean);
+  return [el('h1', {}, '내 노트'), ...(trees.length ? trees : [el('p', {}, '아직 적은 노트가 없어요.')])];
+}
+
+// 마치기 화면의 나무: 왼쪽 칸과 같은 숲의 그 나무.
+function smallTree(s) {
+  const tree = svgEl('svg', { class: 'branch-tree', role: 'img', 'aria-label': `${s.name} 나무` });
+  const surface = svgEl('svg', { class: 'surface', viewBox: '0 0 248 18', 'aria-hidden': 'true' });
+  // 화면에 붙은 뒤에야 크기를 잴 수 있다.
+  queueMicrotask(() => drawBranchTree(tree, surface, s, state.branches.filter((b) => b.sprout_id === s.id)));
+  return el('div', {}, tree, surface);
+}
+
+// 이번에 앱을 연 뒤 자란 뿌리. 처음 불러온 모습을 이 창에 기억해 두고 비교한다.
+const snapshot = () => Object.fromEntries(state.roots.map((r) => [r.id, r.note]));
+function finish() {
+  const before = JSON.parse(kept('roots-before', 'sessionStorage') || '{}');
+  const grown = state.sprouts.map((s) => {
+    const list = rootsOf(s.id).filter((r) => !(r.id in before) || before[r.id] !== r.note);
+    return list.length ? el('section', {}, el('h2', {}, s.name), smallTree(s),
+      el('ol', { className: 'spine' }, ...list.map((r) => el('li', {}, el('strong', {}, r.label), ` ${told(r)}`, r.note && el('p', { className: 'note' }, r.note))))) : null;
+  }).filter(Boolean);
+  return [el('h1', {}, '오늘 자란 뿌리'), ...(grown.length ? grown : [el('p', {}, '이번에는 새로 내린 뿌리가 없어요. 가지를 가꾼 것만으로도 충분해요.')])];
+}
+
+// 모든 화면이 같은 머리줄: 이름, 화면 메뉴, 화면마다의 자리, 마치기, 도우미(늘 마지막).
+function bar({ here, place = [], tools = [] }) {
+  const header = document.querySelector('header');
+  const focused = helpers.contains(document.activeElement) && document.activeElement; // 다시 달아도 초점이 남게
+  const link = (href, label, className) => attr(el('a', { href, textContent: label, className: className || '' }), here === label ? { 'aria-current': 'page' } : {});
+  const brand = el('a', { href: '#/', className: 'brand' }, picture('brand-leaf', '0 0 16 16', '<path d="M2 14C2 6 7 2 14 2c0 8-5 12-12 12Z"/>'), 'Silva');
+  header.className = 'bar';
+  header.replaceChildren(brand,
+    attr(el('nav', { className: 'views' }, link('#/', '숲'), link('#/roots', '뿌리'), link('#/notes', '내 노트')), { 'aria-label': '화면' }),
+    el('div', { className: 'place' }, ...place),
+    el('div', { className: 'tools' }, ...tools, link('#/finish', '마치기', 'text-btn'), helpers));
+  if (focused) focused.focus({ preventScroll: true });
+}
+
+// 화면마다 CSS 하나만 켠다. kind: 'board-page' | 'note-page' | 'roots-page' | 'forest-page' | 'plain-page'
+// 판과 필기장은 여기서 머리줄도 만든다. garden 은 위치 링크가 갈 정원.
+function head(kind, crumbs, garden) {
+  document.body.className = kind;
+  delete document.body.dataset.garden; // 판과 필기장이 다시 단다
+  // 끄고 켜는 데 disabled 대신 media 를 쓴다: 파일을 다시 받지 않아 바로 크기를 잴 수 있다.
+  document.querySelector('#css-silva').media = kind === 'board-page' || kind === 'note-page' ? 'all' : 'not all';
+  document.querySelector('#css-forest').media = kind === 'forest-page' ? 'all' : 'not all';
+  document.querySelector('#css-roots').media = kind === 'roots-page' ? 'all' : 'not all';
+  if (!crumbs) return;
+  bar({ place: [attr(el('nav', { className: 'crumbs' }, el('ol', {}, ...crumbs.map((name) =>
+    el('li', {}, el('a', { href: `#/garden/${garden}` }, name))))), { 'aria-label': '위치' })] });
+}
+
+// 화면을 옮길 때만 짧게 스며든다. 줄인 움직임 설정과 첫 화면은 바로 바꾼다.
+let shift = null;
+function swap(update) {
+  shift?.skipTransition();
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (calm || !document.startViewTransition || !app.childElementCount) { update(); return Promise.resolve(); }
+  shift = document.startViewTransition(update);
+  shift.ready.catch(() => {}); // 건너뛴 전환은 오류가 아니다
+  return shift.updateCallbackDone;
+}
+
+// 새싹을 떠날 때 잉그리스가 새 가지를 본다. 기다리지 않고 실패해도 조용하다.
+const sortSprout = (sproutId, keepalive = false) => api('POST', '/api/sort', { sproutId }, keepalive).catch(() => {});
+
+async function route() {
+  const mineTurn = ++turn;
+  await Promise.all([save(), savePlaces()]);
+  // 저장하지 못한 글은 임시 보관에 남아 있으므로 화면은 옮겨도 된다.
+  editor = null;
+  repaint = null;
+  const [, view, a, b] = location.hash.split('/');
+  const here = view === 'sprout' ? Number(a) : 0;
+  if (lastSprout && lastSprout !== here) sortSprout(lastSprout);
+  lastSprout = here;
+  // 화면을 바꾸는 일은 모두 swap 안에서 한다. 그래야 붙은 뒤에 크기를 잰다.
+  const show = (update) => swap(() => { if (mineTurn === turn) update(); });
+  const plain = (title, ...children) => show(() => {
+    head('plain-page');
+    bar({ here: title });
+    app.replaceChildren(el('main', { id: 'main', tabIndex: -1 }, ...(typeof children[0] === 'function' ? children[0]() : children)));
+  });
+  try {
+    const fresh = await api('GET', '/api/state');
+    if (mineTurn !== turn) return;
+    state = fresh;
+    if (!kept('roots-before', 'sessionStorage')) keep('roots-before', JSON.stringify(snapshot()), 'sessionStorage');
+    paintHelpers();
+    if (view === 'sprout' && state.sprouts.some((x) => x.id === Number(a))) await show(() => app.replaceChildren(...sprout(Number(a), Number(b))));
+    else if (view === 'roots') {
+      const css = document.querySelector('#css-roots');
+      // 크기를 재야 하므로 CSS 가 온 뒤에 붙인다.
+      if (!css.sheet) await new Promise((done) => { css.onload = css.onerror = done; });
+      if (mineTurn !== turn) return;
+      await show(() => {
+        head('roots-page');
+        bar({ here: '뿌리' });
+        const screen = rootsScreen({ state, id: Number(a), el, api });
+        app.replaceChildren(...screen.nodes);
+        app.querySelector('.roots').prepend(picture('turf', '0 0 1920 40', turf(1920, 7), 'none'));
+        screen.mount();
+      });
+    } else if (view === 'sprout') await plain('', el('p', {}, '새싹을 찾지 못했어요.'));
+    else if (view === 'notes') await plain('내 노트', notes);
+    else if (view === 'finish') await plain('마치기', finish);
+    else {
+      await show(() => {
+        head('forest-page');
+        const screen = forestScreen({ state, id: view === 'garden' ? Number(a) : 0, el, attr, svgEl, api, press, kept, keep });
+        bar({ here: '숲', place: screen.place, tools: screen.tools });
+        app.replaceChildren(...screen.nodes);
+        screen.mount();
+      });
+    }
+  } catch (err) {
+    console.error(err);
+    await plain('', el('p', { role: 'alert' }, '정원을 불러오지 못했어요. 서버가 켜져 있는지 확인하고 새로고침해 주세요.'));
+  }
+}
+
+// 해시를 경로로 쓰므로 건너뛰기는 초점만 옮긴다.
+document.querySelector('.skip').onclick = (event) => {
+  event.preventDefault();
+  document.querySelector('#main')?.focus();
+};
+addEventListener('resize', () => editor?.fit?.());
+
+// 필기장에서 Esc: 노트 안에서는 "판으로" 링크로 초점만 옮기고(키보드가 갇히지 않게), 밖에서는 판으로.
+addEventListener('keydown', (event) => {
+  const back = event.key === 'Escape' && !event.isComposing && !event.defaultPrevented && document.querySelector('.note-grid .crumbs a');
+  if (!back) return;
+  event.preventDefault();
+  if (event.target.id === 'note') back.focus();
+  else {
+    document.activeElement.blur(); // 뿌리에 적던 글은 blur 때 저장된다.
+    location.hash = back.hash;
+  }
+});
+addEventListener('hashchange', route);
+addEventListener('pagehide', () => { save(true); savePlaces(true); if (lastSprout) sortSprout(lastSprout, true); });
+route();
+</script>
+</body>
+</html>

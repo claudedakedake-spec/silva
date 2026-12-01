@@ -1,0 +1,190 @@
+{
+ "at": "2026-11-26T13:19:40.756Z",
+ "model": "claude-haiku-5-5",
+ "text": "검색 3회, 페이지 열기 10회(일부 실패)를 썼어요. 두 사이트 이상에서 직접 확인한 근거로 만들 수 있었던 열매는 **6개**예요. 나머지 2개는 근거를 두 곳에서 확보하지 못해 만들지 않았어요. 칼디 전설은 Wikipedia 한 곳에서만 확인했고, 브리태니커와 Bluebottle은 접속이 막혔어요.\n\n```json\n[{\"title\":\"수피 수도자들이 마신 커피\",\"story\":\"커피가 뜨거운 음료로 알려지는 데에는 15세기 예멘의 수피 성인들이 큰 역할을 했다고 해요. 그들은 밤새 이어지는 명상과 낭송 의식 동안 깨어 있으려고 커피를 마셨어요. 수피 성인과 상인들이 이 관습을 여러 지역으로 퍼뜨렸다고 해요.\",\"question\":\"수피들은 왜 밤샘 기도에 커피가 필요했을까요?\",\"claim\":\"커피를 뜨거운 음료로 널리 알린 것은 15세기 예멘의 수피들이었다.\",\"legend\":false,\"disputed\":false,\"sources\":[{\"url\":\"https://www.folger.edu/blogs/shakespeare-and-beyond/islamic-history-of-coffee/\",\"quote\":\"Historically, coffee as a hot beverage was introduced to the world by the Sufi saints in 15th-century Yemen.\"},{\"url\":\"https://en.wikipedia.org/wiki/History_of_coffee\",\"quote\":\"Sufi monks in Yemen regularly made & drank coffee to help them stay awake during long night prayers\"}]},\n{\"title\":\"메카의 커피 금지령\",\"story\":\"커피를 마시는 공간이 늘어나자 종교 지도자들은 이를 경계했다고 해요. 메카에서는 1511년부터 커피를 금지하려는 움직임이 일었고, 그 뒤로도 여러 세기에 걸쳐 되풀이되었어요. 당시 메카에는 대모스크 근처를 중심으로 많은 커피 가게가 있었다고 해요.\",\"question\":\"커피는 왜 종교 지도자들에게 위험하게 여겨졌을까요?\",\"claim\":\"커피 금지 움직임은 1511년 메카에서 시작되었다.\",\"legend\":false,\"disputed\":false,\"sources\":[{\"url\":\"https://en.wikipedia.org/wiki/History_of_coffee\",\"quote\":\"Serious moves to prohibit the drink began in Makkah in 1511, and recurred throughout the centuries.\"},{\"url\":\"https://archive.aramcoworld.com/issue/201303/firstsocialnetwork.coffeehouses.mideast.htm\",\"quote\":\"there were many coffee shops in cities, especially near the Great Mosque in Makkah\"}]},\n{\"title\":\"신분을 넘나든 커피하우스\",\"story\":\"커피하우스는 집도 일터도 아닌 곳으로, 사람들이 어디보다 자유롭게 만나 이야기하는 장소였다고 해요. 17세기 유럽의 카페에서는 여러 계층의 사람들을 함께 볼 수 있었어요. 여성만 드나드는 가게도 있었다고 해요.\",\"question\":\"사람들이 자유롭게 대화할 수 있었던 공간은 오늘날 무엇과 닮았을까요?\",\"claim\":\"커피하우스는 신분과 계층을 넘나드는 사교 공간이었다.\",\"legend\":false,\"disputed\":false,\"sources\":[{\"url\":\"https://archive.aramcoworld.com/issue/201303/firstsocialnetwork.coffeehouses.mideast.htm\",\"quote\":\"They provided a place, neither home nor work, where people could meet and talk more freely than anywhere else,\"},{\"url\":\"https://www.ebsco.com/research-starters/history/17th-century-coffee-culture\",\"quote\":\"In these cafes, one could find men of all classes and income levels\"}]},\n{\"title\":\"이슬람 세계에서 서구로\",\"story\":\"커피하우스는 이슬람 세계에서 먼저 사회적 교류 방식을 바꾸었고, 그다음 서구로 건너갔다고 해요. 수피 성인과 상인들은 커피 마시는 관습을 다양한 지역으로 퍼뜨렸어요. 그 결과 커피는 사람들이 모이는 중심 문화가 되었어요.\",\"question\":\"서구로 전해진 커피하우스는 유럽 사회에 어떤 변화를 가져왔을까요?\",\"claim\":\"커피하우스 문화는 이슬람 세계에서 시작해 서구로 퍼졌다.\",\"legend\":false,\"disputed\":false,\"sources\":[{\"url\":\"https://archive.aramcoworld.com/issue/201303/firstsocialnetwork.coffeehouses.mideast.htm\",\"quote\":\"the spread of coffee shops revolutionized social intercourse, first in the Muslim world and then in the West.\"},{\"url\":\"https://en.wikipedia.org/wiki/History_of_coffee\",\"quote\":\"Sufi saints and merchants spread the practice of coffee-drinking to the geographically diverse\"}]},\n{\"title\":\"유럽 첫 커피하우스의 자리\",\"story\":\"유럽 최초의 커피하우스가 1645년 베네치아에 열렸다는 설명이 있어요. 하지만 다른 자료는 1645년 베네치아라는 설과 약 1650년 영국 옥스퍼드라는 설을 함께 소개해요. 그래서 '최초'의 기준과 장소는 아직 논쟁이 있어요.\",\"question\":\"같은 '최초'라도 기준을 어떻게 정하느냐에 따라 답이 달라질까요?\",\"claim\":\"유럽 첫 커피하우스가 언제 어디에 열렸는지는 설이 갈린다.\",\"legend\":false,\"disputed\":true,\"sources\":[{\"url\":\"https://www.ebsco.com/research-starters/history/17th-century-coffee-culture\",\"quote\":\"Some say 1645 in Venice (when it was called a caffé), others say around 1650 in Oxford, England.\"},{\"url\":\"https://en.wikipedia.org/wiki/History_of_coffee\",\"quote\":\"The first mainland European coffeehouse was opened in Venice in 1645.\"}]},\n{\"title\":\"빈 커피하우스와 1683년의 전설\",\"story\":\"빈의 커피하우스 문화는 1683년 빈 공성전이 끝난 일과 밀접하게 연결되어 있다고 해요. 그런데 최초의 커피하우스를 연 사람을 두고는 설이 엇갈려요. 오랫동안 폴란드 귀족 쿨치츠키가 그 영예를 받아 왔지만, 최근 연구는 아르메니아 출신 상인이 1685년에 처음 열었다고 봐요.\",\"question\":\"전설과 기록이 섞인 역사를 우리는 어떻게 구분할 수 있을까요?\",\"claim\":\"빈 커피하우스 문화는 1683년 공성전과 연결된다고 전해지지만, 최초 창업자는 논쟁적이다.\",\"legend\":true,\"disputed\":true,\"sources\":[{\"url\":\"https://www.wien.gv.at/en/leisure/viennese-coffee-culture\",\"quote\":\"The history of Viennese coffee house culture is closely linked to the end of the Siege of Vienna in 1683.\"},{\"url\":\"https://claricedankers.substack.com/p/the-birth-of-the-viennese-coffeehouse\",\"quote\":\"For years a Polish nobleman, diplomat and spy named Jerzy Franciszek Kulczycki was credited with the honor.\"}]}]\n```",
+ "usd": 0.06098712,
+ "num_turns": 14,
+ "duration_ms": 91273,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 15653,
+  "cache_read_input_tokens": 31472,
+  "output_tokens": 13990,
+  "output_tokens_details": {
+   "thinking_tokens": 9460
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 15653,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 8048,
+    "cache_read_input_tokens": 11649,
+    "cache_creation_input_tokens": 4004,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4004
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 149443,
+   "outputTokens": 25195,
+   "cacheReadInputTokens": 31472,
+   "cacheCreationInputTokens": 15653,
+   "webSearchRequests": 3,
+   "costUSD": 0.06098712,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 16408,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 15653,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "fruits": [
+  {
+   "title": "수피 수도자들이 마신 커피",
+   "story": "커피가 뜨거운 음료로 알려지는 데에는 15세기 예멘의 수피 성인들이 큰 역할을 했다고 해요. 그들은 밤새 이어지는 명상과 낭송 의식 동안 깨어 있으려고 커피를 마셨어요. 수피 성인과 상인들이 이 관습을 여러 지역으로 퍼뜨렸다고 해요.",
+   "question": "수피들은 왜 밤샘 기도에 커피가 필요했을까요?",
+   "claim": "커피를 뜨거운 음료로 널리 알린 것은 15세기 예멘의 수피들이었다.",
+   "legend": false,
+   "disputed": false,
+   "sources": [
+    {
+     "url": "https://www.folger.edu/blogs/shakespeare-and-beyond/islamic-history-of-coffee/",
+     "quote": "Historically, coffee as a hot beverage was introduced to the world by the Sufi saints in 15th-century Yemen.",
+     "ok": true
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/History_of_coffee",
+     "quote": "Sufi monks in Yemen regularly made & drank coffee to help them stay awake during long night prayers",
+     "ok": true
+    }
+   ],
+   "leaf": "fresh"
+  },
+  {
+   "title": "메카의 커피 금지령",
+   "story": "커피를 마시는 공간이 늘어나자 종교 지도자들은 이를 경계했다고 해요. 메카에서는 1511년부터 커피를 금지하려는 움직임이 일었고, 그 뒤로도 여러 세기에 걸쳐 되풀이되었어요. 당시 메카에는 대모스크 근처를 중심으로 많은 커피 가게가 있었다고 해요.",
+   "question": "커피는 왜 종교 지도자들에게 위험하게 여겨졌을까요?",
+   "claim": "커피 금지 움직임은 1511년 메카에서 시작되었다.",
+   "legend": false,
+   "disputed": false,
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/History_of_coffee",
+     "quote": "Serious moves to prohibit the drink began in Makkah in 1511, and recurred throughout the centuries.",
+     "ok": false,
+     "why": "인용문 없음"
+    },
+    {
+     "url": "https://archive.aramcoworld.com/issue/201303/firstsocialnetwork.coffeehouses.mideast.htm",
+     "quote": "there were many coffee shops in cities, especially near the Great Mosque in Makkah",
+     "ok": true
+    }
+   ],
+   "leaf": "new"
+  },
+  {
+   "title": "신분을 넘나든 커피하우스",
+   "story": "커피하우스는 집도 일터도 아닌 곳으로, 사람들이 어디보다 자유롭게 만나 이야기하는 장소였다고 해요. 17세기 유럽의 카페에서는 여러 계층의 사람들을 함께 볼 수 있었어요. 여성만 드나드는 가게도 있었다고 해요.",
+   "question": "사람들이 자유롭게 대화할 수 있었던 공간은 오늘날 무엇과 닮았을까요?",
+   "claim": "커피하우스는 신분과 계층을 넘나드는 사교 공간이었다.",
+   "legend": false,
+   "disputed": false,
+   "sources": [
+    {
+     "url": "https://archive.aramcoworld.com/issue/201303/firstsocialnetwork.coffeehouses.mideast.htm",
+     "quote": "They provided a place, neither home nor work, where people could meet and talk more freely than anywhere else,",
+     "ok": true
+    },
+    {
+     "url": "https://www.ebsco.com/research-starters/history/17th-century-coffee-culture",
+     "quote": "In these cafes, one could find men of all classes and income levels",
+     "ok": true
+    }
+   ],
+   "leaf": "fresh"
+  },
+  {
+   "title": "이슬람 세계에서 서구로",
+   "story": "커피하우스는 이슬람 세계에서 먼저 사회적 교류 방식을 바꾸었고, 그다음 서구로 건너갔다고 해요. 수피 성인과 상인들은 커피 마시는 관습을 다양한 지역으로 퍼뜨렸어요. 그 결과 커피는 사람들이 모이는 중심 문화가 되었어요.",
+   "question": "서구로 전해진 커피하우스는 유럽 사회에 어떤 변화를 가져왔을까요?",
+   "claim": "커피하우스 문화는 이슬람 세계에서 시작해 서구로 퍼졌다.",
+   "legend": false,
+   "disputed": false,
+   "sources": [
+    {
+     "url": "https://archive.aramcoworld.com/issue/201303/firstsocialnetwork.coffeehouses.mideast.htm",
+     "quote": "the spread of coffee shops revolutionized social intercourse, first in the Muslim world and then in the West.",
+     "ok": true
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/History_of_coffee",
+     "quote": "Sufi saints and merchants spread the practice of coffee-drinking to the geographically diverse",
+     "ok": false,
+     "why": "인용문 없음"
+    }
+   ],
+   "leaf": "new"
+  },
+  {
+   "title": "유럽 첫 커피하우스의 자리",
+   "story": "유럽 최초의 커피하우스가 1645년 베네치아에 열렸다는 설명이 있어요. 하지만 다른 자료는 1645년 베네치아라는 설과 약 1650년 영국 옥스퍼드라는 설을 함께 소개해요. 그래서 '최초'의 기준과 장소는 아직 논쟁이 있어요.",
+   "question": "같은 '최초'라도 기준을 어떻게 정하느냐에 따라 답이 달라질까요?",
+   "claim": "유럽 첫 커피하우스가 언제 어디에 열렸는지는 설이 갈린다.",
+   "legend": false,
+   "disputed": true,
+   "sources": [
+    {
+     "url": "https://www.ebsco.com/research-starters/history/17th-century-coffee-culture",
+     "quote": "Some say 1645 in Venice (when it was called a caffé), others say around 1650 in Oxford, England.",
+     "ok": true
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/History_of_coffee",
+     "quote": "The first mainland European coffeehouse was opened in Venice in 1645.",
+     "ok": true
+    }
+   ],
+   "leaf": "yellow"
+  },
+  {
+   "title": "빈 커피하우스와 1683년의 전설",
+   "story": "빈의 커피하우스 문화는 1683년 빈 공성전이 끝난 일과 밀접하게 연결되어 있다고 해요. 그런데 최초의 커피하우스를 연 사람을 두고는 설이 엇갈려요. 오랫동안 폴란드 귀족 쿨치츠키가 그 영예를 받아 왔지만, 최근 연구는 아르메니아 출신 상인이 1685년에 처음 열었다고 봐요.",
+   "question": "전설과 기록이 섞인 역사를 우리는 어떻게 구분할 수 있을까요?",
+   "claim": "빈 커피하우스 문화는 1683년 공성전과 연결된다고 전해지지만, 최초 창업자는 논쟁적이다.",
+   "legend": true,
+   "disputed": true,
+   "sources": [
+    {
+     "url": "https://www.wien.gv.at/en/leisure/viennese-coffee-culture",
+     "quote": "The history of Viennese coffee house culture is closely linked to the end of the Siege of Vienna in 1683.",
+     "ok": true
+    },
+    {
+     "url": "https://claricedankers.substack.com/p/the-birth-of-the-viennese-coffeehouse",
+     "quote": "For years a Polish nobleman, diplomat and spy named Jerzy Franciszek Kulczycki was credited with the honor.",
+     "ok": true
+    }
+   ],
+   "leaf": "withered"
+  }
+ ]
+}

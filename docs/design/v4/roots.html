@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silva 뿌리</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="roots.css">
+</head>
+<body>
+<a class="skip" href="#story">갈래의 이야기로 건너뛰기</a>
+
+<header class="bar">
+  <a class="brand" href="index.html#science/much" id="brand">Silva</a>
+  <nav class="views" aria-label="화면">
+    <a id="to-forest" href="index.html#science/much">숲</a>
+    <a id="to-roots" href="roots.html#much" aria-current="page">뿌리</a>
+  </nav>
+</header>
+
+<main class="roots">
+  <div class="sheet">
+    <svg id="root" role="radiogroup" aria-label="뿌리의 갈래" viewBox="-600 -70 1200 1150" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+  <section class="story" id="story" tabindex="-1" aria-labelledby="story-title"></section>
+</main>
+
+<div class="tip" id="tip" aria-hidden="true" hidden><b></b><span></span></div>
+
+<fieldset class="mock-ctl">
+  <legend>시안 조절</legend>
+  <label><input type="radio" name="stage" value="little"> 조금 자람</label>
+  <label><input type="radio" name="stage" value="much"> 많이 자람</label>
+  <label><input type="radio" name="stage" value="new"> 새 조각 하나</label>
+</fieldset>
+
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="paper-root.js"></script>
+<script src="roots.js"></script>
+</body>
+</html>

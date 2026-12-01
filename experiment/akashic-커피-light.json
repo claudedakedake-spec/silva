@@ -1,0 +1,182 @@
+{
+ "at": "2026-11-26T14:33:36.377Z",
+ "model": "claude-haiku-5-5",
+ "judgeModel": "claude-haiku-5-5",
+ "sources": [
+  "https://en.wikipedia.org/wiki/History_of_coffee",
+  "https://shakespeareandbeyond.folger.edu/2021/05/14/islamic-history-of-coffee/",
+  "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7069947",
+  "https://zenodo.org/record/968488",
+  "https://www.npr.org/blogs/thesalt/2013/04/24/178625554/how-coffee-influenced-the-course-of-history",
+  "https://www.bbc.com/news/magazine-22190802",
+  "https://www.bbc.co.uk/sounds/play/m000c4x1"
+ ],
+ "pick": {
+  "text": "[{\"claim\":\"15세기 예멘의 수피 신비주의자들은 밤샘 기도 중 졸음을 쫓기 위해 커피를 마셨다.\",\"ids\":[\"A2\",\"A3\",\"B5\",\"B6\"],\"legend\":false,\"disputed\":false},{\"claim\":\"1511년 메카 총독은 커피가 건강에 해롭다는 이유로 커피를 금지했다.\",\"ids\":[\"A24\",\"E4\"],\"legend\":false,\"disputed\":false},{\"claim\":\"1524년 오스만 술탄 쉴레이만 1세는 커피 금지령을 뒤집고 커피 음용을 허용했다.\",\"ids\":[\"A25\"],\"legend\":false,\"disputed\":false},{\"claim\":\"1554년 이스탄불에 첫 커피하우스가 문을 열었다.\",\"ids\":[\"A23\",\"F4\"],\"legend\":false,\"disputed\":false},{\"claim\":\"1645년 베네치아에 유럽 본토 최초의 커피하우스가 문을 열었다.\",\"ids\":[\"A52\"],\"legend\":false,\"disputed\":false},{\"claim\":\"1650년 옥스퍼드에 영국 최초의 커피하우스가 문을 열었다.\",\"ids\":[\"A55\",\"A57\"],\"legend\":false,\"disputed\":false},{\"claim\":\"1670년 바바 부단이 몰래 가져온 씨앗으로 커피가 예멘에서 인도로 전해졌다.\",\"ids\":[\"C7\"],\"legend\":false,\"disputed\":false},{\"claim\":\"1720년 가브리엘 드 클리외가 커피 묘목을 마르티니크에 들여와 신대륙 재배의 초기 사례가 되었다.\",\"ids\":[\"A8\"],\"legend\":false,\"disputed\":false},{\"claim\":\"1788년 생도밍그는 세계 커피 공급량의 절반을 차지했다.\",\"ids\":[\"A9\"],\"legend\":false,\"disputed\":false},{\"claim\":\"1852년 브라질은 세계 최대의 커피 생산국이 되었고 이후 그 지위를 유지하고 있다.\",\"ids\":[\"A10\",\"G2\"],\"legend\":false,\"disputed\":false}]",
+  "tokens": {
+   "input": 8353,
+   "cached": 0,
+   "output": 2136,
+   "total": 10489
+  },
+  "usd": 0.003579
+ },
+ "judge": {
+  "text": "[{\"i\":1,\"claim\":\"15세기 예멘의 수피 수도자들은 밤샘 기도 중 깨어 있으려고 커피를 마셨다.\",\"supports\":[\"A3\"],\"story\":\"15세기 중반 예멘의 수피 수도자들은 긴 밤 기도와 종교 의식 동안 깨어 있으려고 커피를 정기적으로 만들어 마셨습니다.\",\"question\":\"수피 수도자들처럼 오래 깨어 있어야 했던 다른 사람들은 졸음을 막기 위해 어떤 방법을 썼을까요?\"},{\"i\":2,\"claim\":\"1511년 메카에서 커피가 금지되었다.\",\"supports\":[\"A24\",\"E4\"],\"story\":\"1511년 메카에서는 커피를 금지하는 조치가 있었습니다. 한 기록은 메카 총독이 내린 조치라고 하고, 다른 기록은 보수적인 이맘들이 신학 법정에서 내린 조치라고 합니다.\",\"question\":\"두 기록이 금지의 주체와 이유를 서로 다르게 말한다면, 역사 기록을 읽을 때 무엇을 더 확인해야 할까요?\"},{\"i\":3,\"claim\":\"1524년 오스만 술탄 쉴레이만 1세는 커피 금지령을 뒤집고 커피 음용을 허용했다.\",\"supports\":[\"A25\"],\"story\":\"1524년 오스만 술탄 쉴레이만 1세의 명령으로 앞서 내려졌던 커피 금지령이 뒤집혔습니다. 이때 대무프티 메흐메트 에부수우드 엘이마디가 커피 음용을 허용하는 파트와를 내렸습니다.\",\"question\":\"술탄의 명령과 파트와가 함께 쓰였다면, 두 가지가 각각 어떤 역할을 했을까요?\"},{\"i\":4,\"claim\":\"1554년 이스탄불에 커피하우스가 문을 열었다.\",\"supports\":[\"A23\",\"F4\"],\"story\":\"1554년 이스탄불의 타흐타칼레 지구에 커피하우스가 문을 열었다고 전해집니다. 이 커피하우스는 알레포와 다마스쿠스 출신의 아랍 상인 두 명이 열었다고 기록되어 있습니다.\",\"question\":\"커피하우스가 시리아의 도시들에서 이스탄불로 옮겨 갔다면, 상인들의 이동은 커피 문화가 퍼지는 데 어떤 역할을 했을까요?\"},{\"i\":5,\"claim\":\"1645년 베네치아에 유럽 본토 최초의 커피하우스가 문을 열었다.\",\"supports\":[\"A52\"],\"story\":\"1645년 베네치아에 유럽 본토 최초의 커피하우스가 문을 열었습니다. 이 기록은 베네치아가 유럽 본토에서 커피하우스가 처음 생긴 곳임을 알려 줍니다.\",\"question\":\"베네치아에 처음 생긴 커피하우스는 사람들이 모이고 이야기를 나누는 방식을 어떻게 바꾸었을까요?\"},{\"i\":6,\"claim\":\"1650년 옥스퍼드에 영국 최초의 커피하우스가 문을 열었다.\",\"supports\":[\"A55\"],\"story\":\"1650년 옥스퍼드에 영국 최초의 커피하우스가 문을 열었습니다.\",\"question\":\"옥스퍼드에서 시작된 커피하우스가 영국의 다른 도시로 퍼졌다면, 어떤 점이 그 확산을 도왔을까요?\"},{\"i\":7,\"claim\":\"1670년 바바 부단이 몰래 가져온 씨앗으로 커피가 예멘에서 인도로 전해졌다.\",\"supports\":[\"C7\"],\"story\":\"1670년 바바 부단이 몰래 가져온 씨앗으로 커피가 예멘에서 인도로 전해졌습니다. 같은 기록에는 1715년 예멘에서 부르봉 섬으로 아주 적은 씨앗이 전해진 일도 나옵니다.\",\"question\":\"씨앗을 몰래 가져와야 했다는 사실은 당시 예멘이 커피 씨앗을 어떻게 관리하고 있었음을 보여 줄까요?\"},{\"i\":8,\"claim\":\"1720년 가브리엘 드 클리외가 커피 묘목을 마르티니크에 들여와 신대륙 재배의 초기 사례가 되었다.\",\"supports\":[\"A8\"],\"story\":\"1720년 가브리엘 드 클리외가 커피 묘목을 마르티니크에 들여왔습니다. 이는 신대륙에서 커피를 재배한 초기 사례 중 하나로 꼽히며, 이후 커피는 다른 카리브 섬과 멕시코로도 퍼졌습니다.\",\"question\":\"묘목 하나가 여러 지역으로 퍼져 나갔다면, 그 확산을 가능하게 한 가장 중요한 조건은 무엇이었을까요?\"},{\"i\":9,\"claim\":\"1788년 생도밍그는 세계 커피 공급량의 절반을 차지했다.\",\"supports\":[\"A9\"],\"story\":\"1788년 생도밍그는 세계 커피 공급량의 절반을 공급했습니다.\",\"question\":\"한 지역이 세계 공급량의 절반을 맡고 있었다면, 그 지역에 의존하던 나라들에게는 어떤 위험이 있었을까요?\"},{\"i\":10,\"claim\":\"19세기에 브라질은 주요 커피 생산국으로 성장했다.\",\"supports\":[\"A10\",\"G2\"],\"story\":\"19세기에 브라질은 주요 커피 생산국으로 성장했습니다. 1852년에는 브라질이 세계 최대의 커피 생산국이 되었고, 그 뒤로도 그 지위를 이어 갔다고 전해집니다.\",\"question\":\"미국의 커피 수요를 채우며 브라질이 성장했다면, 한 나라의 농산물 수요는 생산국의 경제를 어떻게 바꿀 수 있을까요?\"}]",
+  "tokens": {
+   "input": 2965,
+   "cached": 0,
+   "output": 7454,
+   "total": 10419
+  },
+  "usd": 0.0047063
+ },
+ "records": [
+  {
+   "claim": "15세기 예멘의 수피 수도자들은 밤샘 기도 중 깨어 있으려고 커피를 마셨다.",
+   "story": "15세기 중반 예멘의 수피 수도자들은 긴 밤 기도와 종교 의식 동안 깨어 있으려고 커피를 정기적으로 만들어 마셨습니다.",
+   "question": "수피 수도자들처럼 오래 깨어 있어야 했던 다른 사람들은 졸음을 막기 위해 어떤 방법을 썼을까요?",
+   "leaf": "new",
+   "sources": [
+    {
+     "id": "A3",
+     "url": "https://en.wikipedia.org/wiki/History_of_coffee",
+     "quote": "By the mid-15th century, Sufi monks in Yemen regularly made & drank coffee to help them stay awake during long night prayers and religious ceremonies."
+    }
+   ]
+  },
+  {
+   "claim": "1511년 메카에서 커피가 금지되었다.",
+   "story": "1511년 메카에서는 커피를 금지하는 조치가 있었습니다. 한 기록은 메카 총독이 내린 조치라고 하고, 다른 기록은 보수적인 이맘들이 신학 법정에서 내린 조치라고 합니다.",
+   "question": "두 기록이 금지의 주체와 이유를 서로 다르게 말한다면, 역사 기록을 읽을 때 무엇을 더 확인해야 할까요?",
+   "leaf": "fresh",
+   "sources": [
+    {
+     "id": "A24",
+     "url": "https://en.wikipedia.org/wiki/History_of_coffee",
+     "quote": "In 1511, it was forbidden for its stimulating effect by conservative, orthodox imams at a theological court in Mecca."
+    },
+    {
+     "id": "E4",
+     "url": "https://www.npr.org/blogs/thesalt/2013/04/24/178625554/how-coffee-influenced-the-course-of-history",
+     "quote": "In 1511, for example, the governor of Mecca banned coffee because his medical advisers warned it was bad for people's health."
+    }
+   ]
+  },
+  {
+   "claim": "1524년 오스만 술탄 쉴레이만 1세는 커피 금지령을 뒤집고 커피 음용을 허용했다.",
+   "story": "1524년 오스만 술탄 쉴레이만 1세의 명령으로 앞서 내려졌던 커피 금지령이 뒤집혔습니다. 이때 대무프티 메흐메트 에부수우드 엘이마디가 커피 음용을 허용하는 파트와를 내렸습니다.",
+   "question": "술탄의 명령과 파트와가 함께 쓰였다면, 두 가지가 각각 어떤 역할을 했을까요?",
+   "leaf": "new",
+   "sources": [
+    {
+     "id": "A25",
+     "url": "https://en.wikipedia.org/wiki/History_of_coffee",
+     "quote": "However, these bans were to be overturned in 1524 by an order of the Ottoman Turkish Sultan Suleiman I, with Grand Mufti Mehmet Ebussuud el-İmadi issuing a fatwa allowing the consumption of coffee."
+    }
+   ]
+  },
+  {
+   "claim": "1554년 이스탄불에 커피하우스가 문을 열었다.",
+   "story": "1554년 이스탄불의 타흐타칼레 지구에 커피하우스가 문을 열었다고 전해집니다. 이 커피하우스는 알레포와 다마스쿠스 출신의 아랍 상인 두 명이 열었다고 기록되어 있습니다.",
+   "question": "커피하우스가 시리아의 도시들에서 이스탄불로 옮겨 갔다면, 상인들의 이동은 커피 문화가 퍼지는 데 어떤 역할을 했을까요?",
+   "leaf": "fresh",
+   "sources": [
+    {
+     "id": "A23",
+     "url": "https://en.wikipedia.org/wiki/History_of_coffee",
+     "quote": "According to the Ottoman chronicler İbrahim Peçevi, coffee reached Istanbul in 1554, when two Arab merchants, Hakem of Aleppo and Shems of Damascus, opened the first coffeehouse in the Tahtakale district of Istanbul."
+    },
+    {
+     "id": "F4",
+     "url": "https://www.bbc.com/news/magazine-22190802",
+     "quote": "They also opened in Syria, especially in the cosmopolitan city of Aleppo, and then in Istanbul, the capital of the vast Ottoman Turkish Empire, in 1554."
+    }
+   ]
+  },
+  {
+   "claim": "1645년 베네치아에 유럽 본토 최초의 커피하우스가 문을 열었다.",
+   "story": "1645년 베네치아에 유럽 본토 최초의 커피하우스가 문을 열었습니다. 이 기록은 베네치아가 유럽 본토에서 커피하우스가 처음 생긴 곳임을 알려 줍니다.",
+   "question": "베네치아에 처음 생긴 커피하우스는 사람들이 모이고 이야기를 나누는 방식을 어떻게 바꾸었을까요?",
+   "leaf": "new",
+   "sources": [
+    {
+     "id": "A52",
+     "url": "https://en.wikipedia.org/wiki/History_of_coffee",
+     "quote": "The first mainland European coffeehouse was opened in Venice in 1645."
+    }
+   ]
+  },
+  {
+   "claim": "1650년 옥스퍼드에 영국 최초의 커피하우스가 문을 열었다.",
+   "story": "1650년 옥스퍼드에 영국 최초의 커피하우스가 문을 열었습니다.",
+   "question": "옥스퍼드에서 시작된 커피하우스가 영국의 다른 도시로 퍼졌다면, 어떤 점이 그 확산을 도왔을까요?",
+   "leaf": "new",
+   "sources": [
+    {
+     "id": "A55",
+     "url": "https://en.wikipedia.org/wiki/History_of_coffee",
+     "quote": "The first coffeehouse in England was opened in Oxford in 1650."
+    }
+   ]
+  },
+  {
+   "claim": "1670년 바바 부단이 몰래 가져온 씨앗으로 커피가 예멘에서 인도로 전해졌다.",
+   "story": "1670년 바바 부단이 몰래 가져온 씨앗으로 커피가 예멘에서 인도로 전해졌습니다. 같은 기록에는 1715년 예멘에서 부르봉 섬으로 아주 적은 씨앗이 전해진 일도 나옵니다.",
+   "question": "씨앗을 몰래 가져와야 했다는 사실은 당시 예멘이 커피 씨앗을 어떻게 관리하고 있었음을 보여 줄까요?",
+   "leaf": "new",
+   "sources": [
+    {
+     "id": "C7",
+     "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7069947",
+     "quote": "Significant out-of-Yemen movements were documented (i) in 1670, from Yemen to India with some seeds smuggled by Baba Budan and (ii) in 1715, from Yemen to Bourbon Island (today Ile de la Réunion) with very few seeds."
+    }
+   ]
+  },
+  {
+   "claim": "1720년 가브리엘 드 클리외가 커피 묘목을 마르티니크에 들여와 신대륙 재배의 초기 사례가 되었다.",
+   "story": "1720년 가브리엘 드 클리외가 커피 묘목을 마르티니크에 들여왔습니다. 이는 신대륙에서 커피를 재배한 초기 사례 중 하나로 꼽히며, 이후 커피는 다른 카리브 섬과 멕시코로도 퍼졌습니다.",
+   "question": "묘목 하나가 여러 지역으로 퍼져 나갔다면, 그 확산을 가능하게 한 가장 중요한 조건은 무엇이었을까요?",
+   "leaf": "new",
+   "sources": [
+    {
+     "id": "A8",
+     "url": "https://en.wikipedia.org/wiki/History_of_coffee",
+     "quote": "One of the earliest cultivations of coffee in the New World was when Gabriel de Clieu brought coffee seedlings to Martinique in 1720, from which it spread to other Caribbean islands such as Saint-Domingue and also to Mexico."
+    }
+   ]
+  },
+  {
+   "claim": "1788년 생도밍그는 세계 커피 공급량의 절반을 차지했다.",
+   "story": "1788년 생도밍그는 세계 커피 공급량의 절반을 공급했습니다.",
+   "question": "한 지역이 세계 공급량의 절반을 맡고 있었다면, 그 지역에 의존하던 나라들에게는 어떤 위험이 있었을까요?",
+   "leaf": "new",
+   "sources": [
+    {
+     "id": "A9",
+     "url": "https://en.wikipedia.org/wiki/History_of_coffee",
+     "quote": "By 1788, Saint-Domingue supplied half the world's coffee."
+    }
+   ]
+  },
+  {
+   "claim": "19세기에 브라질은 주요 커피 생산국으로 성장했다.",
+   "story": "19세기에 브라질은 주요 커피 생산국으로 성장했습니다. 1852년에는 브라질이 세계 최대의 커피 생산국이 되었고, 그 뒤로도 그 지위를 이어 갔다고 전해집니다.",
+   "question": "미국의 커피 수요를 채우며 브라질이 성장했다면, 한 나라의 농산물 수요는 생산국의 경제를 어떻게 바꿀 수 있을까요?",
+   "leaf": "fresh",
+   "sources": [
+    {
+     "id": "A10",
+     "url": "https://en.wikipedia.org/wiki/History_of_coffee",
+     "quote": "By 1852, Brazil became the world's largest producer of coffee and has held that status ever since."
+    },
+    {
+     "id": "G2",
+     "url": "https://www.bbc.co.uk/sounds/play/m000c4x1",
+     "quote": "Coffee became a colonial product, grown by slaves or indentured labour, with coffea robusta replacing arabica where disease had struck, and was traded extensively by the Dutch and French empires; by the 19th century, Brazil had developed into a major coffee producer, meeting demand in the USA that had grown on the waggon trails."
+    }
+   ]
+  }
+ ],
+ "dropped": 0
+}

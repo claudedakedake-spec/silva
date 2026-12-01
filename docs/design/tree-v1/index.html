@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#B9BEB5">
+<title>Silva 시안: 연필 나무 한 그루</title>
+<link rel="stylesheet" href="tree.css">
+<script src="tree.js" defer></script>
+</head>
+<body>
+<div class="desk">
+  <main class="book">
+    <div class="left">
+      <svg id="tree" viewBox="120 30 560 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label="노트 줄마다 한 획씩 자라는 연필 나무">
+        <text id="empty" x="400" y="400" text-anchor="middle">궁금한 것 하나를 심으면 여기에 싹이 그려져요.</text>
+        <g id="strokes" fill="none" stroke="var(--lead)" stroke-linecap="round"></g>
+        <g id="hint"></g>
+        <g id="strand"></g>
+      </svg>
+    </div>
+    <div class="right">
+      <div class="tools">
+        <button type="button" id="example">예시 보기</button>
+        <button type="button" id="replay">다시 그려 보기</button>
+        <button type="button" id="reset">처음부터</button>
+      </div>
+      <div class="notes" id="notes"></div>
+      <div class="composer">
+        <p id="ask" aria-live="polite"></p>
+        <label id="where" for="write"></label>
+        <input id="write" name="line" type="text" autocomplete="off" maxlength="200">
+        <div class="under">
+          <button type="button" id="push">궁금증 뻗기</button>
+          <button type="button" id="other">다른 질문</button>
+          <span id="full" hidden>이 나무에는 더 뻗을 자리가 없어요</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

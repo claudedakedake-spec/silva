@@ -1,0 +1,49 @@
+{
+  "zero": {
+    "title": "0도 수일까",
+    "before": [],
+    "idea": "아무것도 없음을 하나의 수로 다루면 0과의 덧셈, 뺄셈, 곱셈 규칙을 정해야 한다.",
+    "terms": ["0"],
+    "claims": [
+      { "text": "7세기 인도의 브라마굽타는 0과 음수의 계산 규칙을 정리하려 했다.", "leaf": "new", "sources": ["https://mathshistory.st-andrews.ac.uk/HistTopics/Zero/"] }
+    ]
+  },
+  "negative": {
+    "title": "0보다 작은 수",
+    "before": ["zero"],
+    "idea": "작은 수에서 큰 수를 빼는 계산에 답을 주려면 0보다 작은 수가 필요하다.",
+    "terms": ["음수"],
+    "claims": [
+      { "text": "중국의 '구장산술'은 연립방정식을 풀 때 붉은 막대와 검은 막대로 양수와 음수를 나타냈다.", "leaf": "new", "sources": ["https://nrich.maths.org/node/55920", "https://web.ma.utexas.edu/users/mks/326K/Negnos.html"] }
+    ]
+  },
+  "negative-product": {
+    "title": "음수 곱하기 음수",
+    "before": ["negative"],
+    "idea": "곱셈의 분배법칙이 계속 성립하게 하려면 음수와 음수의 곱은 양수여야 한다.",
+    "terms": ["분배법칙"],
+    "claims": [
+      { "text": "브라마굽타의 저술에는 음수끼리 곱하면 양수라는, 알려진 가장 이른 진술이 있다. 어떻게 그 결론에 이르렀는지는 알려져 있지 않다.", "leaf": "new", "sources": ["https://math.ucr.edu/~res/math153/history06d.pdf"] }
+    ]
+  },
+  "irrational": {
+    "title": "분수로 쓸 수 없는 수",
+    "before": ["negative"],
+    "idea": "한 변이 1인 정사각형의 대각선 길이는 어떤 분수로도 나타낼 수 없다.",
+    "terms": ["무리수", "대각선"],
+    "claims": [
+      { "text": "고대 그리스의 피타고라스 학파는 분수의 비로 잴 수 없는 길이가 있음을 증명했다.", "leaf": "new", "sources": ["https://www.scientificamerican.com/article/how-a-secret-society-discovered-irrational-numbers/"] },
+      { "text": "이 비밀을 퍼뜨린 사람이 바다에 빠져 죽었다고 한다.", "leaf": "withered", "sources": ["https://en.wikipedia.org/wiki/Hippasus"] }
+    ]
+  },
+  "imaginary": {
+    "title": "제곱해서 0보다 작아지는 수",
+    "before": ["negative-product", "irrational"],
+    "idea": "3차방정식의 공식은 답이 보통의 수인데도 중간에 음수의 제곱근을 거치게 할 때가 있다.",
+    "terms": ["허수", "복소수"],
+    "claims": [
+      { "text": "x³=15x+4의 답은 4인데, 공식으로 풀면 중간에 -121의 제곱근이 나온다.", "leaf": "new", "sources": ["https://people.math.wisc.edu/~angenent/276/cubic.html"] },
+      { "text": "봄벨리는 1572년 책 'L'Algebra'에서 이런 수를 계산하는 법을 써서 답 4를 얻어냈다.", "leaf": "new", "sources": ["https://www.math.uri.edu/~merino/spring06/mth562/ShortHistoryComplexNumbers2006.pdf", "https://mathshistory.st-andrews.ac.uk/DSB/Bombelli.pdf"] }
+    ]
+  }
+}

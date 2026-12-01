@@ -1,0 +1,71 @@
+/* 하나의 세계: 늘 켜 두는 규칙. 토큰, 단추, 입력칸, 머리줄, 도우미 패널, 표시 그림. 근거: docs/design/live-v5.md 7-1 */
+:root {
+  --sky-hi: #BFDDE6; --sky-mid: #DDEEEA; --sky-lo: #F1F6EF;
+  --turf: #A9CF7E; --turf-lit: #C3DF97; --turf-edge: #4F8A3A;
+  --soil-1: #9A6B45; --soil-2: #7A5236; --soil-3: #533826;
+  --path: #D9C49A; --path-edge: #C2AA7C;
+  --paper: #FDFDFA; --graphite: #2E3338; --graphite-soft: #5A6168; --pencil: #7A6D59;
+  --moss: #2F6B4F;
+  --plank: #8E5E3A; --plank-deep: #74492B; --plank-text: #FFF8EC;
+  --sign: #E8CFA4; --sign-text: #3E2C20;
+  --earth-1: #D9C7A2; --earth-2: #E6D9BE; --earth-3: #EFE6D3;
+  --tab: #F6D872; --memo: #F7C6CD; --rule: #BFD3E6; --margin-line: #D98A9C;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
+}
+/* 역사 정원의 노을 */
+body[data-garden=history] { --sky-hi: #C7A0B4; --sky-mid: #EFB89A; --sky-lo: #F8DDB2; --turf: #BEC27C; --turf-lit: #D6D494; --turf-edge: #66713A; }
+
+a { color: var(--moss); }
+:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
+
+/* ---------- 단추: 나무판(주), 종이 쪽지(보조), 글자 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 16px;
+  border: 1px solid #B9AC94; border-radius: 8px 10px 8px 9px; background: var(--paper); box-shadow: 0 2px 0 #D6CBB6;
+  color: #4A3A2A; font: 15px "Malgun Gothic", "맑은 고딕", sans-serif; white-space: nowrap; cursor: pointer;
+}
+.btn:hover { background: #F6F1E4; }
+.btn:active { translate: 0 1px; box-shadow: 0 1px 0 #D6CBB6; }
+.btn.primary { border-color: #5A3A22; background: linear-gradient(var(--plank), var(--plank-deep)); color: var(--plank-text); box-shadow: inset 0 1px rgb(255 255 255 / .22), 0 2px 0 #5A3A22; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.primary:active { box-shadow: inset 0 1px rgb(255 255 255 / .22), 0 1px 0 #5A3A22; }
+.btn:disabled { opacity: .6; cursor: wait; }
+.text-btn { padding: 0; border: 0; border-bottom: 1px dotted var(--pencil); border-radius: 0; background: none; color: var(--graphite); font: inherit; text-decoration: none; cursor: pointer; }
+.text-btn:hover { border-bottom-style: solid; }
+
+/* ---------- 입력칸 ---------- */
+input:not([type]), input[type=text], select, textarea {
+  border: 1.5px solid #9C8B70; border-radius: 6px; background: #FFFDF7; box-shadow: inset 0 1px 2px rgb(90 60 30 / .15);
+  color: var(--graphite); font: 15px/1.5 "Malgun Gothic", "맑은 고딕", sans-serif;
+}
+input:not([type]), input[type=text], select { max-width: 100%; height: 36px; padding: 0 10px; }
+textarea { padding: 8px 12px; }
+input:not([type]):focus, input[type=text]:focus, select:focus, textarea:focus { border-color: var(--moss); }
+input::placeholder, textarea::placeholder { color: var(--graphite-soft); }
+
+/* ---------- 머리줄 ---------- */
+.brand { font: 20px "Batang", "바탕", serif; color: var(--graphite); text-decoration: none; }
+.views { display: flex; gap: 20px; }
+.views a, .top nav a.text-btn { position: relative; }
+.views a { padding: 4px 0; font: 17px "Batang", "바탕", serif; color: var(--graphite); text-decoration: none; }
+.views a:hover { text-decoration: underline dotted var(--pencil); text-underline-offset: 5px; }
+/* 지금 있는 곳은 작은 잎 하나 */
+[aria-current=page]:is(.views a)::after, .gardens button[aria-pressed=true]::after {
+  content: ""; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 6px; margin-left: -5px; background: var(--turf-edge); border-radius: 0 100% 0 100%;
+}
+
+/* ---------- 역할 표시 ---------- */
+.glyph { display: inline-block; flex: none; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; }
+.glyph svg { display: block; }
+
+/* ---------- 도우미 패널 (숲·뿌리에도 있다) ---------- */
+.helpers { position: relative; font: 14px/1.5 "Malgun Gothic", sans-serif; color: var(--graphite); }
+.helpers > summary { cursor: pointer; white-space: nowrap; padding: 4px 10px; background: var(--paper); border: 1px solid #B9AC94; border-radius: 8px 10px 8px 9px; box-shadow: 0 2px 0 rgb(120 100 70 / .25); }
+.helpers small { margin-left: 8px; color: var(--graphite-soft); }
+.helpers .panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 270px; padding: 12px; background: var(--paper) var(--grain); border-radius: 3px; box-shadow: 0 1px 2px rgb(60 40 20 / .18), 0 12px 28px -10px rgb(40 60 20 / .45); }
+.helpers label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; white-space: nowrap; }
+.helpers label.switch { justify-content: flex-start; }
+.helpers input[type=checkbox] { accent-color: var(--moss); }
+.helpers select { height: 30px; font-size: 13px; }
+.helpers p { margin: 8px 0 0; font-size: 13px; color: var(--graphite-soft); white-space: normal; }
+.helpers p:empty { margin: 0; }

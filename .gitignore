@@ -1,0 +1,9 @@
+# 실제 노트. 절대 올리지 않는다
+data/
+*.db
+*.db.*
+# 손으로 만든 백업 (git 기록이 대신한다)
+backup/
+.env*
+.claude/settings.local.json
+node_modules/

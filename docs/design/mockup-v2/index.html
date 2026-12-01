@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silva 정원</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="silva.css">
+</head>
+<body class="garden-page">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sprout" viewBox="0 0 60 60">
+    <ellipse cx="30" cy="54" rx="15" ry="4" fill="var(--shadow)"/>
+    <path d="M30 54 C30 46 29 38 30 30" fill="none" stroke="var(--trunk)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M30 31 C20 34 9 28 8 17 C19 14 29 20 30 31Z" fill="var(--c-mid)"/>
+    <path d="M30 31 C30 19 40 11 52 13 C53 25 43 33 30 31Z" fill="var(--c-light)" stroke="var(--c-mid)"/>
+  </symbol>
+  <symbol id="young" viewBox="0 0 80 100">
+    <ellipse cx="40" cy="92" rx="22" ry="5" fill="var(--shadow)"/>
+    <path d="M37 92 L38.5 52 L41.5 52 L43 92Z" fill="var(--trunk)"/>
+    <path d="M40 52 L41.5 52 L43 92 L40 92Z" fill="var(--trunk-shade)"/>
+    <path d="M40 68 L29 54" stroke="var(--trunk)" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="48" cy="45" r="19" fill="var(--c-dark)"/>
+    <circle cx="35" cy="42" r="21" fill="var(--c-mid)"/>
+    <circle cx="31" cy="32" r="12" fill="var(--c-light)"/>
+  </symbol>
+  <symbol id="cherry" viewBox="0 0 120 140">
+    <ellipse cx="60" cy="128" rx="36" ry="7" fill="var(--shadow)"/>
+    <path d="M53 128 L56 80 L64 80 L67 128Z" fill="var(--trunk)"/>
+    <path d="M60 80 L64 80 L67 128 L60 128Z" fill="var(--trunk-shade)"/>
+    <path d="M59 100 L38 74 M61 94 L82 72" stroke="var(--trunk)" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="90" cy="68" r="22" fill="var(--c-dark)"/>
+    <circle cx="62" cy="70" r="24" fill="var(--c-dark)"/>
+    <circle cx="30" cy="66" r="24" fill="var(--c-mid)"/>
+    <circle cx="78" cy="52" r="26" fill="var(--c-mid)"/>
+    <circle cx="48" cy="46" r="28" fill="var(--c-mid)"/>
+    <circle cx="40" cy="42" r="18" fill="var(--c-light)"/>
+    <g fill="#FFF1F5"><circle cx="22" cy="62" r="3"/><circle cx="46" cy="30" r="3"/><circle cx="66" cy="48" r="3"/><circle cx="84" cy="40" r="3"/><circle cx="96" cy="64" r="3"/><circle cx="52" cy="66" r="3"/></g>
+    <g fill="var(--c-mid)"><ellipse cx="26" cy="128" rx="4" ry="2"/><ellipse cx="42" cy="135" rx="4" ry="2"/><ellipse cx="84" cy="133" rx="4" ry="2"/><ellipse cx="96" cy="126" rx="4" ry="2"/></g>
+  </symbol>
+  <symbol id="maple" viewBox="0 0 120 140">
+    <ellipse cx="60" cy="128" rx="34" ry="7" fill="var(--shadow)"/>
+    <path d="M53 128 L56 78 L64 78 L67 128Z" fill="var(--trunk)"/>
+    <path d="M60 78 L64 78 L67 128 L60 128Z" fill="var(--trunk-shade)"/>
+    <path d="M59 102 L42 82" stroke="var(--trunk)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M60 14 C74 30 108 42 106 70 C104 92 80 94 60 90 C40 94 16 92 14 70 C12 42 46 30 60 14Z" fill="var(--c-dark)"/>
+    <path d="M56 16 C68 30 96 42 94 64 C92 82 74 82 56 79 C40 83 21 80 20 62 C20 40 44 30 56 16Z" fill="var(--c-mid)"/>
+    <path d="M50 28 C58 38 74 44 72 56 C70 66 60 64 50 62 C40 66 30 62 30 52 C32 40 44 38 50 28Z" fill="var(--c-light)"/>
+    <g fill="var(--c-mid)"><path d="M26 128 l4 -5 l3 5 l5 1 l-6 4Z"/><path d="M80 134 l4 -5 l3 5 l5 1 l-6 4Z"/><path d="M92 123 l4 -5 l3 5 l5 1 l-6 4Z"/></g>
+  </symbol>
+  <symbol id="ginkgo" viewBox="0 0 120 140">
+    <ellipse cx="60" cy="128" rx="30" ry="7" fill="var(--shadow)"/>
+    <path d="M54 128 L57 86 L63 86 L66 128Z" fill="var(--trunk)"/>
+    <path d="M60 86 L63 86 L66 128 L60 128Z" fill="var(--trunk-shade)"/>
+    <path d="M60 108 L47 92" stroke="var(--trunk)" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="60" cy="55" rx="34" ry="48" fill="var(--c-dark)"/>
+    <ellipse cx="55" cy="52" rx="28" ry="40" fill="var(--c-mid)"/>
+    <ellipse cx="50" cy="42" rx="16" ry="24" fill="var(--c-light)"/>
+    <g fill="var(--c-mid)"><path d="M32 134 L25 126 Q32 121 39 126Z"/><path d="M82 136 L76 128 Q83 123 89 128Z"/><path d="M92 127 L87 120 Q93 116 98 120Z"/></g>
+  </symbol>
+  <symbol id="teal" viewBox="0 0 120 140">
+    <ellipse cx="60" cy="128" rx="32" ry="7" fill="var(--shadow)"/>
+    <path d="M54 128 L57 82 L63 82 L66 128Z" fill="var(--trunk)"/>
+    <path d="M60 82 L63 82 L66 128 L60 128Z" fill="var(--trunk-shade)"/>
+    <path d="M60 106 L74 88" stroke="var(--trunk)" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="76" cy="60" rx="22" ry="36" fill="var(--c-dark)"/>
+    <ellipse cx="45" cy="62" rx="22" ry="36" fill="var(--c-mid)"/>
+    <ellipse cx="59" cy="48" rx="23" ry="42" fill="var(--c-mid)"/>
+    <ellipse cx="52" cy="34" rx="11" ry="20" fill="var(--c-light)"/>
+    <g fill="#5B8FD6"><circle cx="28" cy="128" r="3.5"/><circle cx="42" cy="135" r="3.5"/><circle cx="82" cy="134" r="3.5"/><circle cx="94" cy="126" r="3.5"/></g>
+  </symbol>
+</svg>
+
+<header class="top">
+  <nav aria-label="주 메뉴">
+    <a class="brand" href="index.html">Silva</a>
+    <span class="tabs" role="group" aria-label="정원 고르기">
+      <button type="button" aria-pressed="true">과학</button>
+      <button type="button" aria-pressed="false">역사</button>
+      <button type="button" aria-pressed="false">수학</button>
+    </span>
+    <span class="end"><button type="button" class="text-btn">내 노트</button><button type="button" class="text-btn">마치기</button></span>
+  </nav>
+</header>
+
+<main id="main" class="garden" tabindex="-1">
+  <h1><label for="q">무엇이 궁금한가요?</label></h1>
+  <form class="seed" onsubmit="return false">
+    <input id="q" type="text" placeholder="예: 별은 왜 반짝일까…">
+    <button class="btn primary" type="submit">씨앗 심기</button>
+    <select aria-label="씨앗을 심을 정원"><option>정원: 자동</option><option>정원: 과학</option><option>정원: 역사</option><option>정원: 수학</option></select>
+  </form>
+
+  <svg class="land" viewBox="0 0 900 600" aria-label="과학 정원">
+    <!-- 윗면 -->
+    <polygon points="40,245 245,142 450,245 245,348" fill="var(--grass)"/>
+    <polygon points="450,40 655,142 450,245 245,142" fill="var(--grass-2)"/>
+    <polygon points="860,245 655,348 450,245 655,142" fill="var(--grass)"/>
+    <polygon points="450,450 245,348 450,245 655,348" fill="var(--grass-2)"/>
+    <path d="M245 142 L655 348 M655 142 L245 348" stroke="#CDB98F" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <!-- 잘린 옆면 -->
+    <polygon points="40,245 450,450 450,560 40,355" fill="#6B4934"/>
+    <polygon points="450,450 860,245 860,355 450,560" fill="#573A28"/>
+    <path d="M40 245 L450 450 L860 245 L860 259 L450 464 L40 259Z" fill="var(--topsoil)"/>
+    <path d="M40 325 L450 530 L860 325 L860 355 L450 560 L40 355Z" fill="var(--soil-deep)"/>
+    <path d="M40 245 L450 450 L860 245" fill="none" stroke="var(--grass-edge)" stroke-width="4"/>
+    <g fill="#7A5A43"><circle cx="120" cy="330" r="2.5"/><circle cx="262" cy="410" r="2"/><circle cx="390" cy="450" r="1.5"/><circle cx="540" cy="494" r="2.5"/><circle cx="705" cy="355" r="2"/><circle cx="815" cy="335" r="1.5"/></g>
+
+    <!-- 하나의 뿌리 -->
+    <path class="root-line" d="M40 292 Q70 318 100 322 T165 360 T230 386 T295 424 T360 448 T425 488 Q450 505 480 482 T545 458 T610 418 T675 394 T740 355 T805 330 T860 292"/>
+    <g class="bit r-light"><title>1015 무렵 이븐 알하이삼의 광학</title><path d="M80 316 q-3 10 -9 15 M80 316 q4 9 3 18"/><circle cx="80" cy="316" r="5"/></g>
+    <g class="bit r-gravity"><title>1589 무렵 피사에서 떨어뜨린 공</title><path d="M135 342 q-3 10 -9 15 M135 342 q4 9 3 18 M135 342 q8 6 14 14"/><circle cx="135" cy="342" r="5"/></g>
+    <g class="bit r-gravity"><title>1666 울즈소프의 사과나무</title><path d="M195 373 q-3 10 -9 15 M195 373 q5 9 4 18"/><circle cx="195" cy="373" r="5"/></g>
+    <g class="bit r-gravity"><title>1687 프린키피아</title><path d="M255 402 q-3 10 -9 15 M255 402 q4 9 3 18 M255 402 q8 6 14 14"/><circle cx="255" cy="402" r="5"/></g>
+    <g class="bit r-rainbow"><title>1704 뉴턴의 광학</title><path d="M318 436 q-3 10 -9 15 M318 436 q5 9 4 18"/><circle cx="318" cy="436" r="5"/></g>
+    <g class="bit r-fire"><title>1777 라부아지에의 연소</title><path d="M385 463 q-3 10 -9 15 M385 463 q4 9 3 18 M385 463 q8 6 14 14"/><circle cx="385" cy="463" r="5"/></g>
+    <g class="bit r-gravity"><title>1798 캐번디시, 지구의 무게를 달다</title><path d="M450 496 q-6 8 -12 12 M450 496 q5 9 4 18"/><circle cx="450" cy="496" r="5"/></g>
+    <g class="bit r-coffee"><title>1820 커피에서 카페인을 꺼내다</title><path d="M515 468 q-3 10 -9 15 M515 468 q4 9 3 18"/><circle cx="515" cy="468" r="5"/></g>
+    <g class="bit r-salt"><title>1884 아레니우스의 이온</title><path d="M580 436 q-3 10 -9 15 M580 436 q4 9 3 18 M580 436 q8 6 14 14"/><circle cx="580" cy="436" r="5"/></g>
+    <g class="bit r-quake"><title>1906 샌프란시스코의 단층</title><path d="M645 404 q-3 10 -9 15 M645 404 q5 9 4 18"/><circle cx="645" cy="404" r="5"/></g>
+    <g class="bit r-star"><title>1941 별빛을 흔드는 공기 난류</title><path d="M712 370 q-3 10 -9 15 M712 370 q4 9 3 18 M712 370 q8 6 14 14"/><circle cx="712" cy="370" r="5"/></g>
+    <g class="bit r-yawn"><title>1980년대 하품 전염 실험</title><path d="M790 336 q-3 10 -9 15 M790 336 q5 9 4 18"/><circle cx="790" cy="336" r="5"/></g>
+
+    <!-- 구역 팻말 -->
+    <g transform="translate(95 250)"><rect x="-2" y="6" width="4" height="22" fill="var(--trunk-shade)"/><rect x="-30" y="-11" width="60" height="21" rx="2" fill="#DCBF93"/><text class="sign" y="4">물리학</text></g>
+    <g transform="translate(450 88)"><rect x="-2" y="6" width="4" height="22" fill="var(--trunk-shade)"/><rect x="-36" y="-11" width="72" height="21" rx="2" fill="#DCBF93"/><text class="sign" y="4">생명과학</text></g>
+    <g transform="translate(800 250)"><rect x="-2" y="6" width="4" height="22" fill="var(--trunk-shade)"/><rect x="-36" y="-11" width="72" height="21" rx="2" fill="#DCBF93"/><text class="sign" y="4">지구과학</text></g>
+    <g transform="translate(450 424)"><rect x="-2" y="6" width="4" height="18" fill="var(--trunk-shade)"/><rect x="-24" y="-11" width="48" height="21" rx="2" fill="#DCBF93"/><text class="sign" y="4">화학</text></g>
+
+    <!-- 나무: 뒤에서 앞으로 -->
+    <a class="t-coffee z-bio" href="board.html" aria-label="커피는 왜 잠을 깨울까, 생명과학 나무"><use href="#teal" x="310" y="27" width="120" height="140"/><rect class="tag-bg" x="300" y="163" width="140" height="19" rx="2"/><text class="tag-text" x="370" y="177">커피는 왜 잠을 깨울까</text></a>
+    <a class="t-yawn z-bio" href="board.html" aria-label="하품은 왜 옮을까, 생명과학 나무"><use href="#sprout" x="498" y="121" width="54" height="54"/><rect class="tag-bg" x="470" y="178" width="110" height="19" rx="2"/><text class="tag-text" x="525" y="192">하품은 왜 옮을까</text></a>
+    <a class="t-star z-earth" href="board.html" aria-label="별은 왜 반짝일까, 지구과학 나무"><use href="#ginkgo" x="570" y="112" width="120" height="140"/><rect class="tag-bg" x="574" y="248" width="112" height="19" rx="2"/><text class="tag-text" x="630" y="262">별은 왜 반짝일까</text></a>
+    <a class="t-gravity z-phys" href="board.html" aria-label="사과는 왜 떨어질까, 물리학 나무"><use href="#cherry" x="155" y="117" width="120" height="140"/><rect class="tag-bg" x="152" y="253" width="126" height="19" rx="2"/><text class="tag-text" x="215" y="267">사과는 왜 떨어질까</text></a>
+    <a class="t-light z-phys" href="board.html" aria-label="빛은 왜 곧게 갈까, 물리학 나무"><use href="#young" x="303" y="159" width="84" height="105"/><rect class="tag-bg" x="287" y="264" width="116" height="19" rx="2"/><text class="tag-text" x="345" y="278">빛은 왜 곧게 갈까</text></a>
+    <a class="t-quake z-earth" href="board.html" aria-label="지진은 왜 일어날까, 지구과학 나무"><use href="#young" x="668" y="193" width="84" height="105"/><rect class="tag-bg" x="647" y="298" width="126" height="19" rx="2"/><text class="tag-text" x="710" y="312">지진은 왜 일어날까</text></a>
+    <a class="t-rainbow z-phys" href="board.html" aria-label="무지개는 어떻게 생길까, 물리학 나무"><use href="#sprout" x="228" y="269" width="54" height="54"/><rect class="tag-bg" x="180" y="324" width="150" height="19" rx="2"/><text class="tag-text" x="255" y="338">무지개는 어떻게 생길까</text></a>
+    <a class="t-salt z-chem" href="board.html" aria-label="소금은 왜 물에 녹을까, 화학 나무"><use href="#sprout" x="508" y="306" width="54" height="54"/><rect class="tag-bg" x="466" y="363" width="138" height="19" rx="2"/><text class="tag-text" x="535" y="377">소금은 왜 물에 녹을까</text></a>
+    <a class="t-fire z-chem" href="board.html" aria-label="불은 왜 뜨거울까, 화학 나무"><use href="#maple" x="365" y="250" width="120" height="140"/><rect class="tag-bg" x="370" y="386" width="110" height="19" rx="2"/><text class="tag-text" x="425" y="400">불은 왜 뜨거울까</text></a>
+  </svg>
+
+  <p class="note-line">땅속의 선은 모든 나무를 잇는 하나의 뿌리예요.</p>
+  <div class="days">
+    <svg id="days" viewBox="0 0 910 18" preserveAspectRatio="none" role="img" aria-label="가꾼 날을 칠한 풀잎, 지난 반년"></svg>
+    <span aria-hidden="true">가꾼 날</span>
+  </div>
+</main>
+
+<script>
+  // 견본: 지난 182일 중 가꾼 날을 고정 규칙으로 칠한다 (캡처가 매번 같도록 난수 없음)
+  document.getElementById('days').innerHTML = Array.from({ length: 182 }, (_, i) => {
+    const tended = (i * 7 + (i >> 3)) % 11 < 5;
+    const h = tended ? 14 : 4;
+    return '<rect x="' + i * 5 + '" y="' + (18 - h) + '" width="3" height="' + h + '" rx="1.5" fill="' + (tended ? 'var(--grass-edge)' : '#C9D3C2') + '"/>';
+  }).join('');
+</script>
+</body>
+</html>
